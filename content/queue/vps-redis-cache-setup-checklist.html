@@ -1,0 +1,87 @@
+title: Redis Cache Setup Checklist for Your VPS
+date: 2026-12-06
+description: Redis holds data in memory, so setup is short: bind it to localhost, set a password, cap its memory, and decide what happens when it restarts.
+gap: vps-redis-cache-setup
+
+<h1>Redis Cache Setup Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-redis-cache-setup-checklist.png" alt="A glowing red memory chip sending fast data streams into a blue database cylinder with a small clock above" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Redis holds data in memory, so the setup is mostly about keeping it private and capped. Conceptual guide; commands are standard Redis and Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: install Redis, bind it to localhost only, set a password, cap its memory with an eviction policy, and decide before the first restart whether its data should survive a reboot.</strong> Redis is fast because it keeps data in memory instead of on disk — and that same design is why an open or uncapped Redis is a problem: anyone who can reach it can read and delete everything in it, and a cache with no memory limit can take the whole server down.
+</p>
+<p>
+  This checklist assumes Redis runs on the same server as the application that uses it, which is the usual shape for a small VPS. If the cache needs to be reachable from another server, that is a different setup with network rules of its own — do not open the port to the internet and hope a password is enough.
+</p>
+
+<h2>1. Install it and bind it to localhost only</h2>
+<p>
+  After installing Redis from your distribution's packages, the first setting to check is what it listens on. Open the config and confirm:
+</p>
+<pre><code>grep -E '^(bind|protected-mode|port)' /etc/redis/redis.conf
+ss -tlnp | grep 6379</code></pre>
+<p>
+  You want <code>bind 127.0.0.1 ::1</code> and <code>protected-mode yes</code>, and the listener should show only <code>127.0.0.1:6379</code>. If Redis is listening on all interfaces, anyone on the internet can try to connect to it — and automated scanners do try, constantly. Confirm the firewall agrees too: our <a href="/articles/vps-firewall-first-steps">firewall first-steps guide</a> is the reference for which ports a new server should expose, and 6379 should not be one of them.
+</p>
+
+<h2>2. Set a password and check it works</h2>
+<p>
+  Even bound to localhost, Redis should require a password. Set one in the config:
+</p>
+<pre><code>requirepass YOUR_LONG_RANDOM_PASSWORD
+redis-cli -a YOUR_LONG_RANDOM_PASSWORD ping</code></pre>
+<p>
+  The reply should be <code>PONG</code>. Generate the password properly — a long random string from a password generator, not a word from the dictionary — and store it where the application reads it from, not in a chat message or a note on the server. Without a password, any local user or any process on the box can connect to Redis and read the cache, including session data. Test that the password is actually enforced by connecting without it: the connection should be refused.
+</p>
+
+<h2>3. Cap the memory and pick an eviction policy</h2>
+<p>
+  Redis with no memory limit will keep growing until the operating system runs out of memory. Set a cap that leaves room for everything else on the server:
+</p>
+<pre><code>maxmemory 256mb
+maxmemory-policy allkeys-lru</code></pre>
+<p>
+  The right cap depends on the server: on a 1 GB VPS, 256 MB for the cache leaves room for the web server and the database. The eviction policy decides what happens when the cap is reached — <code>allkeys-lru</code> removes the least recently used keys, which is right for a cache, because cached data can always be rebuilt. If Redis also stores data that cannot be rebuilt, <code>volatile-lru</code> only evicts keys with an expiry set, and keys without one stay. Pick the policy that matches what the data is, and check how much memory Redis actually uses after a day of real traffic.
+</p>
+
+<h2>4. Decide what happens on restart, before it restarts</h2>
+<p>
+  By default Redis saves snapshots to disk from time to time, so some data survives a restart and some does not. Choose deliberately:
+</p>
+<pre><code>save 900 1
+save 300 10
+save 60 10000</code></pre>
+<p>
+  These lines mean: save after 900 seconds if at least one key changed, after 300 seconds if ten changed, after 60 seconds if ten thousand changed. For a pure cache, that is fine — lost keys are just re-fetched from the database. If the data must survive every restart, append-only mode (<code>appendonly yes</code>) logs every write and replays it on start, at the cost of disk writes. If the data is only a cache, you can also turn persistence off entirely — but do it knowingly, not by accident. Whatever you choose, write it down: a cache that silently loses its contents on reboot looks like a bug the first time it happens.
+</p>
+
+<h2>5. Test from the application and watch the hit rate</h2>
+<p>
+  A cache that is never hit is just memory spent for nothing. From the application server, confirm the application can actually reach Redis and that the numbers move:
+</p>
+<pre><code>redis-cli -a YOUR_LONG_RANDOM_PASSWORD info stats | grep -E 'keyspace_hits|keyspace_misses'
+redis-cli -a YOUR_LONG_RANDOM_PASSWORD info memory | grep used_memory_human</code></pre>
+<p>
+  <code>keyspace_hits</code> should grow as the application runs — if only misses grow, the application is not using the cache, and the problem is in the application config, not in Redis. Watch <code>used_memory_human</code> against the cap from step 3: if it sits at the cap all day, the cache is too small for the working set or the eviction policy is churning. Our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> covers the other side of the same habit — knowing what is using the server's resources and why.
+</p>
+
+<h2>6. Back it up and monitor it</h2>
+<p>
+  Even a cache deserves a backup plan when it holds anything that takes time to rebuild, and it always deserves monitoring. Copy the snapshot file on a schedule and watch the process:
+</p>
+<pre><code>ls -lh /var/lib/redis/dump.rdb
+redis-cli -a YOUR_LONG_RANDOM_PASSWORD ping</code></pre>
+<p>
+  A regular <code>PING</code> that returns <code>PONG</code> is the cheapest health check there is, and it belongs in whatever monitoring you already run — our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring and alerts guide</a> covers setting that up. If Redis holds anything more than a throwaway cache, the snapshot file belongs in the backup rotation too: our <a href="/articles/vps-backup-offsite-rotation-checklist">offsite backup rotation guide</a> explains how to get a copy off the server. A cache that disappears is an inconvenience; a cache that disappears and nobody notices is a slow site that stays slow.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Redis bound to localhost only, protected mode on, port 6379 not exposed to the internet.</li>
+  <li>A long random password set, tested, and stored where the application reads it from.</li>
+  <li>Memory capped with room left for the web server and database, eviction policy chosen for the data.</li>
+  <li>Persistence chosen deliberately: snapshots, append-only, or off — and written down.</li>
+  <li>Application confirmed to hit the cache, not just miss it.</li>
+  <li>Health check in monitoring, and the snapshot file in the backup rotation if the data matters.</li>
+</ul>
+<p>
+  Redis is at its best when it is boring: private, capped, and quietly serving hits while the database does less work. If the cache is public, uncapped, or unmonitored, none of that speed is worth the risk — and all three are fixed in the config file, before the first key is ever stored.
+</p>

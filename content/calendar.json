@@ -370,6 +370,33 @@
       "status": "ready",
       "sha256": "9aff57e5479480eea40b9901d4fb14acefb6e58e6f1bdffe37e9673d29bf2048",
       "image_sha256": "f6b049667d7f4f5b7d5a7132580aecd8d7ad7a78be0af5e9a636c6b83de9bf57"
+    },
+    {
+      "date": "2026-12-04",
+      "slug": "vps-sftp-file-transfer-checklist",
+      "gap": "vps-sftp-file-transfer",
+      "target_query": "SFTP file transfer VPS checklist",
+      "status": "ready",
+      "sha256": "413c14cf7ec7cca07f6fcf3c325898dd0b783c003a5fa20c793762ad0ea188f6",
+      "image_sha256": "0a7e37cad618399b8ab9ff9083bcf783e70efdc2ace52525138d7be15a3cb9ef"
+    },
+    {
+      "date": "2026-12-05",
+      "slug": "vps-php-fpm-tuning-checklist",
+      "gap": "vps-php-fpm-pool-tuning",
+      "target_query": "PHP-FPM tuning VPS checklist",
+      "status": "ready",
+      "sha256": "c514d7f84cecd583a41359f033567ca4a6cf98c84ea839ec65d45e2c4fcde304",
+      "image_sha256": "64f0571f7fc9fd45bc57510931a48a0d78771cd9e6d84e995ce6ed49e6afc43d"
+    },
+    {
+      "date": "2026-12-06",
+      "slug": "vps-redis-cache-setup-checklist",
+      "gap": "vps-redis-cache-setup",
+      "target_query": "Redis setup VPS checklist",
+      "status": "ready",
+      "sha256": "e5891ca36a68726e5ab11fe40b9d61efcd52612b0599a0e96adec60338bf11c2",
+      "image_sha256": "4312e65b544696cee92016191f2079c4f8fed605f1899f6c65bc3c240ba32865"
     }
   ]
 }

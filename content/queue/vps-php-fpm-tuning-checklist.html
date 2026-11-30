@@ -1,0 +1,91 @@
+title: PHP-FPM Tuning Checklist for Your VPS
+date: 2026-12-05
+description: PHP-FPM tuning is mostly sizing the worker pool to your real RAM: too few workers queue requests, too many swap the server. Measure first, then set the numbers.
+gap: vps-php-fpm-pool-tuning
+
+<h1>PHP-FPM Tuning Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-php-fpm-tuning-checklist.png" alt="A server rack with gauge dials, flowing request lines, gold gears and a large speedometer gauge on a dark background" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>PHP-FPM tuning is mostly matching the worker pool to the RAM you actually have. Conceptual guide; commands are standard PHP-FPM and Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: find out how much memory one PHP worker really uses, divide your free RAM by that number, and set that as your pool size — then watch the status page for a day before touching anything else.</strong> Most PHP slowness on a small VPS is not slow code: it is a pool too small to serve the requests arriving, or a pool so large the server starts swapping and everything gets slow at once.
+</p>
+<p>
+  Before tuning, confirm the slowness is actually PHP. Our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis checklist</a> shows how to tell whether the CPU, memory, or disk is the bottleneck, and our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap versus RAM guide</a> explains why a swapping server feels slow in a way no pool setting can fix. If the box is already swapping, fix the memory pressure first.
+</p>
+
+<h2>1. Find your pool config and current settings</h2>
+<p>
+  The pool file is usually under <code>/etc/php/*/fpm/pool.d/www.conf</code>. Read the settings that matter before changing any of them:
+</p>
+<pre><code>grep -E '^(pm|pm\.max_children|pm\.start_servers|pm\.min_spare_servers|pm\.max_spare_servers|pm\.max_requests)' /etc/php/8.3/fpm/pool.d/www.conf</code></pre>
+<p>
+  The exact PHP version in the path depends on what is installed — adjust the <code>8.3</code> to match your server. Write the current values down. If a change makes things worse, you need the old numbers to get back, and guessing them afterwards is how a quick tune turns into a long evening.
+</p>
+
+<h2>2. Pick the right process manager for the pool</h2>
+<p>
+  The <code>pm</code> setting decides how workers are created. The three options fit different traffic shapes:
+</p>
+<pre><code>pm = dynamic
+pm.max_children = 20
+pm.start_servers = 5
+pm.min_spare_servers = 3
+pm.max_spare_servers = 8</code></pre>
+<p>
+  <code>dynamic</code> is the safe default for most sites: it keeps a few workers ready and grows toward the maximum under load. <code>ondemand</code> starts workers only when a request arrives and is better for a low-traffic site that should sit idle, since idle workers still hold memory. <code>static</code> keeps a fixed number of workers and suits steady, predictable traffic. Do not pick <code>static</code> with a large number on a small VPS — every worker holds memory whether or not it is serving a request.
+</p>
+
+<h2>3. Size max_children from measured memory, not a guess</h2>
+<p>
+  This is the setting that matters most. Measure one worker's real memory use while the site is serving traffic:
+</p>
+<pre><code>ps --no-headers -o rss -C php-fpm8.3 | awk '{s+=$1; n++} END {print "workers:", n, "avg KB:", s/n}'
+free -m</code></pre>
+<p>
+  Divide the free RAM from <code>free -m</code> by the average worker size, then leave room for the operating system, the web server, and the database. As a rule of thumb, keep at least a few hundred megabytes free for everything else. A pool of 20 workers at 40 MB each needs 800 MB before anything else runs — on a 1 GB server that leaves nothing for the database, and the server will swap. Set the number from the measurement, not from a value copied from a larger server's guide.
+</p>
+
+<h2>4. Set request limits so one bad request cannot hang the pool</h2>
+<p>
+  Two timeouts keep a single slow script from occupying a worker forever. Set them in the pool config:
+</p>
+<pre><code>pm.max_requests = 500
+request_terminate_timeout = 60s</code></pre>
+<p>
+  <code>pm.max_requests</code> recycles each worker after it has served that many requests, which limits slow memory growth over time. <code>request_terminate_timeout</code> kills a request that runs longer than the limit, so a hung script frees its worker instead of holding it. The right timeout depends on the application: a job that legitimately takes two minutes needs a longer limit than a page that should answer in one second. Set the timeout from what the application actually does, and check the error log after changing it — a timeout that is too short looks like random failures.
+</p>
+
+<h2>5. Turn on the status page and the slow log</h2>
+<p>
+  You cannot tune what you cannot see. Enable the status page and slow log in the pool config:
+</p>
+<pre><code>pm.status_path = /fpm-status
+slowlog = /var/log/php8.3-fpm.log.slow
+request_slowlog_timeout = 5s</code></pre>
+<p>
+  The status page shows how many workers are idle, active, and queued — a growing queue means the pool is too small, and a pool that is always idle means it is too large. The slow log records any request slower than the threshold with its stack trace, which is how you find the slow script instead of guessing. Protect the status page behind your web server configuration so it is not public: our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security checklist</a> covers restricting internal endpoints.
+</p>
+
+<h2>6. Reload safely, then watch for a day</h2>
+<p>
+  Apply the change with a reload, not a restart, so in-flight requests are not cut off:
+</p>
+<pre><code>php-fpm8.3 -t
+systemctl reload php8.3-fpm
+systemctl status php8.3-fpm</code></pre>
+<p>
+  <code>php-fpm -t</code> checks the config syntax first — a typo in the pool file can stop the service from starting, and the test catches it before anything breaks. After the reload, check the status page and the error log, then leave it alone for a day of real traffic. One change at a time is the rule: if you change the pool size, the timeouts, and the process manager together and the site gets faster, you will not know which one did it, and you will not know which one to revert when it gets slower.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Current pool settings written down before any change.</li>
+  <li>Process manager chosen for the traffic shape: dynamic for most sites, ondemand for idle ones.</li>
+  <li><code>pm.max_children</code> set from measured worker memory, with room left for the OS, web server, and database.</li>
+  <li>Request limits set so a hung script frees its worker instead of holding it.</li>
+  <li>Status page and slow log enabled, status page restricted to local access.</li>
+  <li>Config syntax tested, service reloaded, status and error logs checked.</li>
+  <li>One change at a time, watched for a day of real traffic before the next change.</li>
+</ul>
+<p>
+  A tuned pool is a measured pool: the numbers come from your server's memory and your site's traffic, not from a guide written for a different machine. If the status page shows a queue that never drains, the pool is too small; if it shows workers that never work, it is too large — and either way the measurement tells you which.
+</p>
