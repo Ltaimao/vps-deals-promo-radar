@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T02:33:51.223716+00:00",
+  "generated_at": "2026-12-02T03:00:36.129330+00:00",
   "source": "scraper.py + .ilang/site.ilang",
   "site": {
     "brand": "VPS Deals Wire",
@@ -22,7 +22,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -34,7 +34,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -46,7 +46,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -58,7 +58,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -70,7 +70,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -82,7 +82,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -91,10 +91,10 @@
       "url": "https://www.scaleway.com/",
       "source_url": "https://www.scaleway.com/en/pricing/",
       "affiliate_url": null,
-      "fetch_status": "ok",
-      "http_code": 200,
-      "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetch_status": "unreachable",
+      "http_code": 403,
+      "fetch_reason": "http_403",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -106,7 +106,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -118,7 +118,7 @@
       "fetch_status": "unreachable",
       "http_code": 0,
       "fetch_reason": "robots_denied",
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -130,7 +130,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -142,7 +142,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -154,7 +154,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -166,7 +166,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -178,7 +178,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -190,7 +190,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -202,7 +202,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -214,7 +214,7 @@
       "fetch_status": "unreachable",
       "http_code": 0,
       "fetch_reason": "robots_denied",
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -226,7 +226,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -238,7 +238,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -250,7 +250,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -262,7 +262,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -274,7 +274,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -286,7 +286,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -298,7 +298,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -310,7 +310,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -322,7 +322,7 @@
       "fetch_status": "unreachable",
       "http_code": 0,
       "fetch_reason": "robots_denied",
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -334,7 +334,7 @@
       "fetch_status": "unreachable",
       "http_code": 0,
       "fetch_reason": "robots_unavailable",
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -346,7 +346,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -358,7 +358,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -370,7 +370,7 @@
       "fetch_status": "unreachable",
       "http_code": 0,
       "fetch_reason": "robots_unavailable",
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     },
     {
@@ -382,7 +382,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": true
     },
     {
@@ -394,7 +394,7 @@
       "fetch_status": "ok",
       "http_code": 200,
       "fetch_reason": null,
-      "fetched_at": "2026-12-01T02:33:51.223716+00:00",
+      "fetched_at": "2026-12-02T03:00:36.129330+00:00",
       "deals_capped": false
     }
   ],
@@ -402,14 +402,14 @@
     {
       "title": "Auction Save money and do good for the planet with refurbished servers from",
       "provider_name": "Hetzner Cloud",
-      "price": 80.7,
+      "price": 84.7,
       "currency": "EUR",
       "billing_period": "month",
-      "price_evidence": "€ 80.70 per month",
+      "price_evidence": "€ 84.70 per month",
       "offer_url": "https://www.hetzner.com/cloud",
       "source_url": "https://www.hetzner.com/cloud",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:52.757269+00:00",
+      "fetched_at": "2026-12-02T03:00:37.507219+00:00",
       "provider_slug": "hetzner-cloud",
       "offer_id": "e48641bf4a2a9b96"
     },
@@ -423,7 +423,7 @@
       "offer_url": "https://www.hetzner.com/cloud",
       "source_url": "https://www.hetzner.com/cloud",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:52.757566+00:00",
+      "fetched_at": "2026-12-02T03:00:37.507413+00:00",
       "provider_slug": "hetzner-cloud",
       "offer_id": "550a476d36487fe8"
     },
@@ -437,7 +437,7 @@
       "offer_url": "https://www.hetzner.com/cloud",
       "source_url": "https://www.hetzner.com/cloud",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:52.757643+00:00",
+      "fetched_at": "2026-12-02T03:00:37.507471+00:00",
       "provider_slug": "hetzner-cloud",
       "offer_id": "550a476d36487fe8"
     },
@@ -451,7 +451,7 @@
       "offer_url": "https://www.hetzner.com/cloud",
       "source_url": "https://www.hetzner.com/cloud",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:52.757722+00:00",
+      "fetched_at": "2026-12-02T03:00:37.507531+00:00",
       "provider_slug": "hetzner-cloud",
       "offer_id": "81b25e72373fa729"
     },
@@ -465,7 +465,7 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674034+00:00",
+      "fetched_at": "2026-12-02T03:00:38.271814+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "95295dce0d78afad"
     },
@@ -479,7 +479,7 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674109+00:00",
+      "fetched_at": "2026-12-02T03:00:38.271872+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "f37ae64e3c76d274"
     },
@@ -493,7 +493,7 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674167+00:00",
+      "fetched_at": "2026-12-02T03:00:38.271919+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "82ff6c60f449ca22"
     },
@@ -507,7 +507,7 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674239+00:00",
+      "fetched_at": "2026-12-02T03:00:38.271988+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "cb055797763bf0f4"
     },
@@ -521,7 +521,7 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674278+00:00",
+      "fetched_at": "2026-12-02T03:00:38.272020+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "3f17c86d2269dbd7"
     },
@@ -535,21 +535,21 @@
       "offer_url": "https://www.digitalocean.com/pricing/",
       "source_url": "https://www.digitalocean.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:53.674363+00:00",
+      "fetched_at": "2026-12-02T03:00:38.272087+00:00",
       "provider_slug": "digitalocean",
       "offer_id": "c84c70856cd94578"
     },
     {
       "title": "Search Multiple Transfer",
       "provider_name": "OVHcloud",
-      "price": 19.16,
+      "price": 35.82,
       "currency": "USD",
       "billing_period": "year",
-      "price_evidence": "$19.16 /year",
+      "price_evidence": "$35.82 /year",
       "offer_url": "https://www.ovh.com/world/promotions/",
       "source_url": "https://www.ovh.com/world/promotions/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:55.851846+00:00",
+      "fetched_at": "2026-12-02T03:00:39.492775+00:00",
       "provider_slug": "ovhcloud",
       "offer_id": "cdfb93cf9ed7484e"
     },
@@ -563,7 +563,7 @@
       "offer_url": "https://www.ovh.com/world/promotions/",
       "source_url": "https://www.ovh.com/world/promotions/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:55.851927+00:00",
+      "fetched_at": "2026-12-02T03:00:39.492851+00:00",
       "provider_slug": "ovhcloud",
       "offer_id": "cdfb93cf9ed7484e"
     },
@@ -577,21 +577,21 @@
       "offer_url": "https://www.ovh.com/world/promotions/",
       "source_url": "https://www.ovh.com/world/promotions/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:55.851986+00:00",
+      "fetched_at": "2026-12-02T03:00:39.492900+00:00",
       "provider_slug": "ovhcloud",
       "offer_id": "cdfb93cf9ed7484e"
     },
     {
       "title": "Search Multiple Transfer",
       "provider_name": "OVHcloud",
-      "price": 1.73,
+      "price": 17.99,
       "currency": "USD",
       "billing_period": "year",
-      "price_evidence": "$1.73 /year",
+      "price_evidence": "$17.99 /year",
       "offer_url": "https://www.ovh.com/world/promotions/",
       "source_url": "https://www.ovh.com/world/promotions/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:55.852030+00:00",
+      "fetched_at": "2026-12-02T03:00:39.492953+00:00",
       "provider_slug": "ovhcloud",
       "offer_id": "cdfb93cf9ed7484e"
     },
@@ -605,7 +605,7 @@
       "offer_url": "https://www.racknerd.com/",
       "source_url": "https://www.racknerd.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:56.683136+00:00",
+      "fetched_at": "2026-12-02T03:00:40.408416+00:00",
       "provider_slug": "racknerd",
       "offer_id": "384e8bda8bf95188"
     },
@@ -619,7 +619,7 @@
       "offer_url": "https://www.racknerd.com/",
       "source_url": "https://www.racknerd.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:56.683179+00:00",
+      "fetched_at": "2026-12-02T03:00:40.408454+00:00",
       "provider_slug": "racknerd",
       "offer_id": "0f311d69a7eac716"
     },
@@ -633,7 +633,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479260+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224181+00:00",
       "provider_slug": "hostinger",
       "offer_id": "113bd18a57745688"
     },
@@ -647,7 +647,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479358+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224266+00:00",
       "provider_slug": "hostinger",
       "offer_id": "6aad1c7f2c350c8a"
     },
@@ -661,7 +661,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479396+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224298+00:00",
       "provider_slug": "hostinger",
       "offer_id": "a74be5bc982745c3"
     },
@@ -675,7 +675,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479523+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224391+00:00",
       "provider_slug": "hostinger",
       "offer_id": "69b6982404e1d8a5"
     },
@@ -689,7 +689,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479567+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224423+00:00",
       "provider_slug": "hostinger",
       "offer_id": "a74be5bc982745c3"
     },
@@ -703,7 +703,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479660+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224498+00:00",
       "provider_slug": "hostinger",
       "offer_id": "2ee5df9df553538f"
     },
@@ -717,7 +717,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479697+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224527+00:00",
       "provider_slug": "hostinger",
       "offer_id": "a74be5bc982745c3"
     },
@@ -731,7 +731,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479787+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224599+00:00",
       "provider_slug": "hostinger",
       "offer_id": "2ee5df9df553538f"
     },
@@ -745,7 +745,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.479820+00:00",
+      "fetched_at": "2026-12-02T03:00:41.224624+00:00",
       "provider_slug": "hostinger",
       "offer_id": "a74be5bc982745c3"
     },
@@ -759,7 +759,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.481182+00:00",
+      "fetched_at": "2026-12-02T03:00:41.225644+00:00",
       "provider_slug": "hostinger",
       "offer_id": "35543b9c598c7259"
     },
@@ -773,7 +773,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.481237+00:00",
+      "fetched_at": "2026-12-02T03:00:41.225688+00:00",
       "provider_slug": "hostinger",
       "offer_id": "b9b3a1893e7e2b8c"
     },
@@ -787,7 +787,7 @@
       "offer_url": "https://www.hostinger.com/vps-hosting",
       "source_url": "https://www.hostinger.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:57.481277+00:00",
+      "fetched_at": "2026-12-02T03:00:41.225721+00:00",
       "provider_slug": "hostinger",
       "offer_id": "81907069dab68970"
     },
@@ -801,7 +801,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.405799+00:00",
+      "fetched_at": "2026-12-02T03:00:42.461686+00:00",
       "provider_slug": "ionos",
       "offer_id": "5b5cdc29bc1c92f8"
     },
@@ -815,7 +815,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.405897+00:00",
+      "fetched_at": "2026-12-02T03:00:42.461778+00:00",
       "provider_slug": "ionos",
       "offer_id": "730620be36b86885"
     },
@@ -829,7 +829,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.405938+00:00",
+      "fetched_at": "2026-12-02T03:00:42.461814+00:00",
       "provider_slug": "ionos",
       "offer_id": "8036ea3c2da83a2c"
     },
@@ -843,7 +843,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.405989+00:00",
+      "fetched_at": "2026-12-02T03:00:42.461859+00:00",
       "provider_slug": "ionos",
       "offer_id": "730620be36b86885"
     },
@@ -857,7 +857,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.406437+00:00",
+      "fetched_at": "2026-12-02T03:00:42.462256+00:00",
       "provider_slug": "ionos",
       "offer_id": "085bcd96be6ea29b"
     },
@@ -871,7 +871,7 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.406491+00:00",
+      "fetched_at": "2026-12-02T03:00:42.462303+00:00",
       "provider_slug": "ionos",
       "offer_id": "1a95728571e2cebe"
     },
@@ -885,37 +885,9 @@
       "offer_url": "https://www.ionos.com/servers/vps",
       "source_url": "https://www.ionos.com/servers/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:33:58.406540+00:00",
+      "fetched_at": "2026-12-02T03:00:42.462331+00:00",
       "provider_slug": "ionos",
       "offer_id": "7281b044f3f2a1e4"
-    },
-    {
-      "title": "Servers Start Affordable",
-      "provider_name": "Scaleway",
-      "price": 4.99,
-      "currency": "EUR",
-      "billing_period": "month",
-      "price_evidence": "€4.99/month",
-      "offer_url": "https://www.scaleway.com/en/pricing/",
-      "source_url": "https://www.scaleway.com/en/pricing/",
-      "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:00.256290+00:00",
-      "provider_slug": "scaleway",
-      "offer_id": "20de3a7666085381"
-    },
-    {
-      "title": "French Dedibox VPS",
-      "provider_name": "Scaleway",
-      "price": 4.99,
-      "currency": "EUR",
-      "billing_period": "month",
-      "price_evidence": "€4,99/month",
-      "offer_url": "https://www.scaleway.com/en/pricing/",
-      "source_url": "https://www.scaleway.com/en/pricing/",
-      "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:00.256389+00:00",
-      "provider_slug": "scaleway",
-      "offer_id": "394daf4fc83e46a6"
     },
     {
       "title": "SLA Starting from",
@@ -927,7 +899,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.383821+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610207+00:00",
       "provider_slug": "upcloud",
       "offer_id": "a3ac15a8d40a9045"
     },
@@ -941,7 +913,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.383908+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610286+00:00",
       "provider_slug": "upcloud",
       "offer_id": "179bedfed60a0283"
     },
@@ -955,7 +927,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.383960+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610332+00:00",
       "provider_slug": "upcloud",
       "offer_id": "926f3daf4bd4e3bf"
     },
@@ -969,7 +941,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384008+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610374+00:00",
       "provider_slug": "upcloud",
       "offer_id": "74caa8bcf6644a05"
     },
@@ -983,7 +955,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384048+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610408+00:00",
       "provider_slug": "upcloud",
       "offer_id": "9ab333bd675b8330"
     },
@@ -997,7 +969,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384078+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610431+00:00",
       "provider_slug": "upcloud",
       "offer_id": "f763c177f7729dd8"
     },
@@ -1011,7 +983,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384105+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610453+00:00",
       "provider_slug": "upcloud",
       "offer_id": "97c7198842d9f946"
     },
@@ -1025,7 +997,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384131+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610474+00:00",
       "provider_slug": "upcloud",
       "offer_id": "7f2a8362b35c38b7"
     },
@@ -1039,7 +1011,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384158+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610496+00:00",
       "provider_slug": "upcloud",
       "offer_id": "3c586c7b6c0900b6"
     },
@@ -1053,7 +1025,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384273+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610588+00:00",
       "provider_slug": "upcloud",
       "offer_id": "af47726014356592"
     },
@@ -1067,7 +1039,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384347+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610651+00:00",
       "provider_slug": "upcloud",
       "offer_id": "3564c66ee6423b41"
     },
@@ -1081,7 +1053,7 @@
       "offer_url": "https://upcloud.com/pricing/",
       "source_url": "https://upcloud.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:01.384400+00:00",
+      "fetched_at": "2026-12-02T03:00:44.610697+00:00",
       "provider_slug": "upcloud",
       "offer_id": "3564c66ee6423b41"
     },
@@ -1095,7 +1067,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032136+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413343+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "ea5cebed117851d1"
     },
@@ -1109,7 +1081,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032175+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413377+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "53a53716a3fdb0b0"
     },
@@ -1123,7 +1095,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032287+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413461+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "1341317d701db8eb"
     },
@@ -1137,7 +1109,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032395+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413543+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "b8775631bc2ee71e"
     },
@@ -1151,7 +1123,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032512+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413625+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "be0d613f9c14324f"
     },
@@ -1165,7 +1137,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032618+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413705+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "583e87e4e758151a"
     },
@@ -1179,7 +1151,7 @@
       "offer_url": "https://cloudcone.com/",
       "source_url": "https://cloudcone.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.032721+00:00",
+      "fetched_at": "2026-12-02T03:00:47.413786+00:00",
       "provider_slug": "cloudcone",
       "offer_id": "a2d149cbcc897c2a"
     },
@@ -1193,7 +1165,7 @@
       "offer_url": "https://bandwagonhost.com/",
       "source_url": "https://bandwagonhost.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.892522+00:00",
+      "fetched_at": "2026-12-02T03:00:48.338285+00:00",
       "provider_slug": "bandwagonhost",
       "offer_id": "0d4e39d74ca59902"
     },
@@ -1207,7 +1179,7 @@
       "offer_url": "https://bandwagonhost.com/",
       "source_url": "https://bandwagonhost.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.892579+00:00",
+      "fetched_at": "2026-12-02T03:00:48.338329+00:00",
       "provider_slug": "bandwagonhost",
       "offer_id": "0d4e39d74ca59902"
     },
@@ -1221,7 +1193,7 @@
       "offer_url": "https://bandwagonhost.com/",
       "source_url": "https://bandwagonhost.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.892617+00:00",
+      "fetched_at": "2026-12-02T03:00:48.338356+00:00",
       "provider_slug": "bandwagonhost",
       "offer_id": "0d4e39d74ca59902"
     },
@@ -1235,7 +1207,7 @@
       "offer_url": "https://bandwagonhost.com/",
       "source_url": "https://bandwagonhost.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:04.892653+00:00",
+      "fetched_at": "2026-12-02T03:00:48.338382+00:00",
       "provider_slug": "bandwagonhost",
       "offer_id": "0d4e39d74ca59902"
     },
@@ -1249,35 +1221,35 @@
       "offer_url": "https://hostdare.com/",
       "source_url": "https://hostdare.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:06.396331+00:00",
+      "fetched_at": "2026-12-02T03:00:49.918728+00:00",
       "provider_slug": "hostdare",
       "offer_id": "13899a718b1968ab"
     },
     {
       "title": "Support from A to Z Anytime Unconditional Money-back Guarantee Starting From",
       "provider_name": "ScalaHosting",
-      "price": 22.46,
+      "price": 23.96,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$22.46 /mo",
+      "price_evidence": "$23.96 /mo",
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.315945+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820582+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "51604aa6941a36d9"
     },
     {
       "title": "Turbo-fast NVMe SSD 12 M 36 M 1 M",
       "provider_name": "ScalaHosting",
-      "price": 22.46,
+      "price": 23.96,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$ 22.46 /mo",
+      "price_evidence": "$ 23.96 /mo",
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316034+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820666+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "51db5676dda723d1"
     },
@@ -1291,21 +1263,21 @@
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316091+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820713+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "f4cf66c558bfc6d1"
     },
     {
       "title": "Turbo-fast NVMe SSD 12 M 36 M 1 M",
       "provider_name": "ScalaHosting",
-      "price": 33.71,
+      "price": 35.96,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$ 33.71 /mo",
+      "price_evidence": "$ 35.96 /mo",
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316191+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820795+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "51db5676dda723d1"
     },
@@ -1319,21 +1291,21 @@
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316253+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820845+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "f4cf66c558bfc6d1"
     },
     {
       "title": "Turbo-fast NVMe SSD 12 M 36 M 1 M",
       "provider_name": "ScalaHosting",
-      "price": 52.46,
+      "price": 55.96,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$ 52.46 /mo",
+      "price_evidence": "$ 55.96 /mo",
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316349+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820925+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "51db5676dda723d1"
     },
@@ -1347,21 +1319,21 @@
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316409+00:00",
+      "fetched_at": "2026-12-02T03:00:50.820988+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "f4cf66c558bfc6d1"
     },
     {
       "title": "Turbo-fast NVMe SSD 12 M 36 M 1 M",
       "provider_name": "ScalaHosting",
-      "price": 71.21,
+      "price": 75.96,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$ 71.21 /mo",
+      "price_evidence": "$ 75.96 /mo",
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316522+00:00",
+      "fetched_at": "2026-12-02T03:00:50.821067+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "51db5676dda723d1"
     },
@@ -1375,7 +1347,7 @@
       "offer_url": "https://www.scalahosting.com/vps-hosting/",
       "source_url": "https://www.scalahosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:07.316584+00:00",
+      "fetched_at": "2026-12-02T03:00:50.821114+00:00",
       "provider_slug": "scalahosting",
       "offer_id": "f4cf66c558bfc6d1"
     },
@@ -1389,7 +1361,7 @@
       "offer_url": "https://www.hostens.com/vps/",
       "source_url": "https://www.hostens.com/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:08.374795+00:00",
+      "fetched_at": "2026-12-02T03:00:51.872203+00:00",
       "provider_slug": "hostens",
       "offer_id": "f87a223b26de2a2f"
     },
@@ -1403,7 +1375,7 @@
       "offer_url": "https://www.hostens.com/vps/",
       "source_url": "https://www.hostens.com/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:08.374858+00:00",
+      "fetched_at": "2026-12-02T03:00:51.872257+00:00",
       "provider_slug": "hostens",
       "offer_id": "debf5366388182a1"
     },
@@ -1417,7 +1389,7 @@
       "offer_url": "https://www.ramnode.com/",
       "source_url": "https://www.ramnode.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:09.853600+00:00",
+      "fetched_at": "2026-12-02T03:00:53.000823+00:00",
       "provider_slug": "ramnode",
       "offer_id": "79fbc298389801ac"
     },
@@ -1431,7 +1403,7 @@
       "offer_url": "https://www.ramnode.com/",
       "source_url": "https://www.ramnode.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:09.853759+00:00",
+      "fetched_at": "2026-12-02T03:00:53.000967+00:00",
       "provider_slug": "ramnode",
       "offer_id": "e7995ecd09e35187"
     },
@@ -1445,7 +1417,7 @@
       "offer_url": "https://www.ramnode.com/",
       "source_url": "https://www.ramnode.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:09.854143+00:00",
+      "fetched_at": "2026-12-02T03:00:53.001253+00:00",
       "provider_slug": "ramnode",
       "offer_id": "eef741159437eda9"
     },
@@ -1459,7 +1431,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.574405+00:00",
+      "fetched_at": "2026-12-02T03:00:53.747515+00:00",
       "provider_slug": "virmach",
       "offer_id": "47d42abfb37a474c"
     },
@@ -1473,7 +1445,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.574816+00:00",
+      "fetched_at": "2026-12-02T03:00:53.747805+00:00",
       "provider_slug": "virmach",
       "offer_id": "e0659db7750c594e"
     },
@@ -1487,7 +1459,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.574910+00:00",
+      "fetched_at": "2026-12-02T03:00:53.747882+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1501,7 +1473,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.574989+00:00",
+      "fetched_at": "2026-12-02T03:00:53.747960+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1515,7 +1487,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575048+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748009+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1529,7 +1501,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575092+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748044+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1543,7 +1515,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575127+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748072+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1557,7 +1529,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575158+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748096+00:00",
       "provider_slug": "virmach",
       "offer_id": "e8187f07be169662"
     },
@@ -1571,7 +1543,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575419+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748296+00:00",
       "provider_slug": "virmach",
       "offer_id": "5715cf0f51b174f1"
     },
@@ -1585,7 +1557,7 @@
       "offer_url": "https://virmach.com/",
       "source_url": "https://virmach.com/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:10.575532+00:00",
+      "fetched_at": "2026-12-02T03:00:53.748361+00:00",
       "provider_slug": "virmach",
       "offer_id": "c09e5e9103b76a22"
     },
@@ -1599,7 +1571,7 @@
       "offer_url": "https://www.servermania.com/vps-hosting.htm",
       "source_url": "https://www.servermania.com/vps-hosting.htm",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:12.354072+00:00",
+      "fetched_at": "2026-12-02T03:00:55.225316+00:00",
       "provider_slug": "servermania",
       "offer_id": "470bc5867c6cd588"
     },
@@ -1613,7 +1585,7 @@
       "offer_url": "https://www.servermania.com/vps-hosting.htm",
       "source_url": "https://www.servermania.com/vps-hosting.htm",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:12.354138+00:00",
+      "fetched_at": "2026-12-02T03:00:55.225375+00:00",
       "provider_slug": "servermania",
       "offer_id": "9dcc67bf67e21b47"
     },
@@ -1627,7 +1599,7 @@
       "offer_url": "https://www.servermania.com/vps-hosting.htm",
       "source_url": "https://www.servermania.com/vps-hosting.htm",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:12.354220+00:00",
+      "fetched_at": "2026-12-02T03:00:55.225439+00:00",
       "provider_slug": "servermania",
       "offer_id": "470bc5867c6cd588"
     },
@@ -1641,7 +1613,7 @@
       "offer_url": "https://www.servermania.com/vps-hosting.htm",
       "source_url": "https://www.servermania.com/vps-hosting.htm",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:12.354286+00:00",
+      "fetched_at": "2026-12-02T03:00:55.225493+00:00",
       "provider_slug": "servermania",
       "offer_id": "9dcc67bf67e21b47"
     },
@@ -1655,7 +1627,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239317+00:00",
+      "fetched_at": "2026-12-02T03:00:56.111701+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "daeadafb5e9e043e"
     },
@@ -1669,7 +1641,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239431+00:00",
+      "fetched_at": "2026-12-02T03:00:56.111799+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1683,7 +1655,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239552+00:00",
+      "fetched_at": "2026-12-02T03:00:56.111861+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "b5dc38524026334d"
     },
@@ -1697,7 +1669,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239651+00:00",
+      "fetched_at": "2026-12-02T03:00:56.111927+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1711,7 +1683,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239699+00:00",
+      "fetched_at": "2026-12-02T03:00:56.111974+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "a4013bcfedcae9c9"
     },
@@ -1725,7 +1697,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239763+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112023+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1739,7 +1711,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239808+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112057+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "c335bc30f3ff3a92"
     },
@@ -1753,7 +1725,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239871+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112102+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1767,7 +1739,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239917+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112136+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "c503ca4a8a9eb714"
     },
@@ -1781,7 +1753,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.239980+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112182+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1795,7 +1767,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.240025+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112215+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "e3f9b8584ef47452"
     },
@@ -1809,7 +1781,7 @@
       "offer_url": "https://www.hostwinds.com/vps",
       "source_url": "https://www.hostwinds.com/vps",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:13.240088+00:00",
+      "fetched_at": "2026-12-02T03:00:56.112262+00:00",
       "provider_slug": "hostwinds",
       "offer_id": "ffec9df93208af03"
     },
@@ -1823,7 +1795,7 @@
       "offer_url": "https://www.knownhost.com/vps-hosting",
       "source_url": "https://www.knownhost.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:14.152678+00:00",
+      "fetched_at": "2026-12-02T03:00:56.959396+00:00",
       "provider_slug": "knownhost",
       "offer_id": "eb7598f63fad6d12"
     },
@@ -1837,7 +1809,7 @@
       "offer_url": "https://www.knownhost.com/vps-hosting",
       "source_url": "https://www.knownhost.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:14.152731+00:00",
+      "fetched_at": "2026-12-02T03:00:56.959440+00:00",
       "provider_slug": "knownhost",
       "offer_id": "70e0c8fb33102f92"
     },
@@ -1851,7 +1823,7 @@
       "offer_url": "https://www.accuwebhosting.com/vps-hosting/",
       "source_url": "https://www.accuwebhosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:15.320103+00:00",
+      "fetched_at": "2026-12-02T03:00:58.238516+00:00",
       "provider_slug": "accuwebhosting",
       "offer_id": "a33868835e6d7fc8"
     },
@@ -1865,7 +1837,7 @@
       "offer_url": "https://www.accuwebhosting.com/vps-hosting/",
       "source_url": "https://www.accuwebhosting.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:15.320180+00:00",
+      "fetched_at": "2026-12-02T03:00:58.238582+00:00",
       "provider_slug": "accuwebhosting",
       "offer_id": "31b3c42b55198383"
     },
@@ -1879,7 +1851,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091320+00:00",
+      "fetched_at": "2026-12-02T03:00:59.015730+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "685928ef23dbb4a8"
     },
@@ -1893,7 +1865,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091532+00:00",
+      "fetched_at": "2026-12-02T03:00:59.015892+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "79bd976bb0b9f3ff"
     },
@@ -1907,7 +1879,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091605+00:00",
+      "fetched_at": "2026-12-02T03:00:59.015956+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "f3f5919e66f8aef0"
     },
@@ -1921,7 +1893,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091669+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016004+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "708d8e020b49fdf4"
     },
@@ -1935,7 +1907,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091845+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016146+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "75524bd3a8427684"
     },
@@ -1949,7 +1921,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091898+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016186+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "5374052699df6bbd"
     },
@@ -1963,7 +1935,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091950+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016226+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "34a457df574e4747"
     },
@@ -1977,7 +1949,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.091985+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016255+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "1c8b240539392c27"
     },
@@ -1991,7 +1963,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.092014+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016277+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "f26dc873c68b6539"
     },
@@ -2005,7 +1977,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.092041+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016297+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "4067d929c1da1942"
     },
@@ -2019,7 +1991,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.092069+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016318+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "abcbd2cbc693ebf1"
     },
@@ -2033,7 +2005,7 @@
       "offer_url": "https://www.liquidweb.com/vps-hosting/",
       "source_url": "https://www.liquidweb.com/vps-hosting/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.092097+00:00",
+      "fetched_at": "2026-12-02T03:00:59.016339+00:00",
       "provider_slug": "liquid-web",
       "offer_id": "734fba406a219e55"
     },
@@ -2047,7 +2019,7 @@
       "offer_url": "https://www.cherryservers.com/pricing",
       "source_url": "https://www.cherryservers.com/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.878153+00:00",
+      "fetched_at": "2026-12-02T03:00:59.965689+00:00",
       "provider_slug": "cherry-servers",
       "offer_id": "cef6102790ec796f"
     },
@@ -2061,7 +2033,7 @@
       "offer_url": "https://www.cherryservers.com/pricing",
       "source_url": "https://www.cherryservers.com/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:16.878226+00:00",
+      "fetched_at": "2026-12-02T03:00:59.965749+00:00",
       "provider_slug": "cherry-servers",
       "offer_id": "87b4210ef090df95"
     },
@@ -2075,7 +2047,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.699687+00:00",
+      "fetched_at": "2026-12-02T03:01:00.940578+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "ae41770e22ea351d"
     },
@@ -2089,7 +2061,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.699813+00:00",
+      "fetched_at": "2026-12-02T03:01:00.940689+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "ae41770e22ea351d"
     },
@@ -2103,7 +2075,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.699915+00:00",
+      "fetched_at": "2026-12-02T03:01:00.940778+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "ae41770e22ea351d"
     },
@@ -2117,7 +2089,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700035+00:00",
+      "fetched_at": "2026-12-02T03:01:00.940881+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2131,7 +2103,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700114+00:00",
+      "fetched_at": "2026-12-02T03:01:00.940957+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2145,7 +2117,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700191+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941023+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2159,7 +2131,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700289+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941104+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2173,7 +2145,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700365+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941167+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2187,7 +2159,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700439+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941230+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2201,7 +2173,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700541+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941290+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2215,7 +2187,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700604+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941337+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "35d8b34dd726fb1b"
     },
@@ -2229,7 +2201,7 @@
       "offer_url": "https://www.latitude.sh/pricing",
       "source_url": "https://www.latitude.sh/pricing",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:17.700677+00:00",
+      "fetched_at": "2026-12-02T03:01:00.941397+00:00",
       "provider_slug": "latitude-sh",
       "offer_id": "508e517a79f274b7"
     },
@@ -2243,7 +2215,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.244640+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136172+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "5fa1a53847b4d3a0"
     },
@@ -2257,7 +2229,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.244747+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136265+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
@@ -2271,7 +2243,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.244828+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136330+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "6dbbaee21d028938"
     },
@@ -2285,7 +2257,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.244909+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136403+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
@@ -2299,7 +2271,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.244983+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136464+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "1deb0dfa4b9f4231"
     },
@@ -2313,7 +2285,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245063+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136530+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
@@ -2327,7 +2299,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245138+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136592+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "1deb0dfa4b9f4231"
     },
@@ -2341,7 +2313,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245219+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136657+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
@@ -2355,7 +2327,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245295+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136717+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "1deb0dfa4b9f4231"
     },
@@ -2369,7 +2341,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245363+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136771+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
@@ -2383,7 +2355,7 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245426+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136822+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "1deb0dfa4b9f4231"
     },
@@ -2397,37 +2369,23 @@
       "offer_url": "https://www.ssdnodes.com/pricing/",
       "source_url": "https://www.ssdnodes.com/pricing/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:21.245495+00:00",
+      "fetched_at": "2026-12-02T03:01:05.136877+00:00",
       "provider_slug": "ssdnodes",
       "offer_id": "96cfaaed1e1f8ca9"
     },
     {
-      "title": "Remixer from",
+      "title": "On Sale Stack 4 For lightweight apps and solo projects On Sale First 2 years at",
       "provider_name": "DreamHost",
-      "price": 6.49,
+      "price": 5.99,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$6.49 /mo",
+      "price_evidence": "$5.99 /mo",
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.607862+00:00",
+      "fetched_at": "2026-12-02T03:01:06.239904+00:00",
       "provider_slug": "dreamhost",
-      "offer_id": "770266b5cd16aae1"
-    },
-    {
-      "title": "VPS plans from",
-      "provider_name": "DreamHost",
-      "price": 3.99,
-      "currency": "USD",
-      "billing_period": "month",
-      "price_evidence": "$3.99 /mo",
-      "offer_url": "https://www.dreamhost.com/servers/vps/",
-      "source_url": "https://www.dreamhost.com/servers/vps/",
-      "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608448+00:00",
-      "provider_slug": "dreamhost",
-      "offer_id": "0d43d91d57cb8d94"
+      "offer_id": "bf8cf1cd95eeae2e"
     },
     {
       "title": "Sign Now Auto-renews",
@@ -2439,23 +2397,23 @@
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608566+00:00",
+      "fetched_at": "2026-12-02T03:01:06.239976+00:00",
       "provider_slug": "dreamhost",
       "offer_id": "71a76c5b7bb4b676"
     },
     {
-      "title": "Stack 8 For apps running in production Black Friday First 2 years at",
+      "title": "For Sale First",
       "provider_name": "DreamHost",
-      "price": 6.99,
+      "price": 9.49,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$6.99 /mo",
+      "price_evidence": "$9.49 /mo",
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608661+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240054+00:00",
       "provider_slug": "dreamhost",
-      "offer_id": "ba0c54a9357bf52b"
+      "offer_id": "d964feab80da7d34"
     },
     {
       "title": "Sign Now Auto-renews",
@@ -2467,23 +2425,23 @@
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608727+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240104+00:00",
       "provider_slug": "dreamhost",
       "offer_id": "71a76c5b7bb4b676"
     },
     {
-      "title": "For demanding workloads and multiple services Black Friday First 2 years at",
+      "title": "Stack 16 For demanding workloads and multiple services On Sale First 2 years at",
       "provider_name": "DreamHost",
-      "price": 11.99,
+      "price": 15.49,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$11.99 /mo",
+      "price_evidence": "$15.49 /mo",
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608822+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240179+00:00",
       "provider_slug": "dreamhost",
-      "offer_id": "d13d448eee724712"
+      "offer_id": "9456747574ce58d9"
     },
     {
       "title": "Sign Now Auto-renews",
@@ -2495,23 +2453,23 @@
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608876+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240221+00:00",
       "provider_slug": "dreamhost",
       "offer_id": "71a76c5b7bb4b676"
     },
     {
-      "title": "For high-traffic platforms and data-intensive apps Black Friday First 2 years at",
+      "title": "For high-traffic platforms and data-intensive apps On Sale First 2 years at",
       "provider_name": "DreamHost",
-      "price": 23.99,
+      "price": 30.99,
       "currency": "USD",
       "billing_period": "month",
-      "price_evidence": "$23.99 /mo",
+      "price_evidence": "$30.99 /mo",
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.608966+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240293+00:00",
       "provider_slug": "dreamhost",
-      "offer_id": "d32ea12b8402f81a"
+      "offer_id": "41494874cab488bc"
     },
     {
       "title": "Sign Now Auto-renews",
@@ -2523,7 +2481,7 @@
       "offer_url": "https://www.dreamhost.com/servers/vps/",
       "source_url": "https://www.dreamhost.com/servers/vps/",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:22.609015+00:00",
+      "fetched_at": "2026-12-02T03:01:06.240338+00:00",
       "provider_slug": "dreamhost",
       "offer_id": "71a76c5b7bb4b676"
     },
@@ -2537,7 +2495,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.458874+00:00",
+      "fetched_at": "2026-12-02T03:01:12.407949+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "2ec52e41f14bc547"
     },
@@ -2551,7 +2509,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.458929+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408001+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     },
@@ -2565,7 +2523,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.458965+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408031+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "639b19bdd5538cb3"
     },
@@ -2579,7 +2537,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.458991+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408054+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     },
@@ -2593,7 +2551,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459022+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408080+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "639b19bdd5538cb3"
     },
@@ -2607,7 +2565,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459056+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408108+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "639b19bdd5538cb3"
     },
@@ -2621,7 +2579,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459077+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408125+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     },
@@ -2635,7 +2593,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459163+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408200+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     },
@@ -2649,7 +2607,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459226+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408253+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "639b19bdd5538cb3"
     },
@@ -2663,7 +2621,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459273+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408292+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     },
@@ -2677,7 +2635,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459310+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408325+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "639b19bdd5538cb3"
     },
@@ -2691,7 +2649,7 @@
       "offer_url": "https://www.inmotionhosting.com/vps-hosting",
       "source_url": "https://www.inmotionhosting.com/vps-hosting",
       "valid_until": null,
-      "fetched_at": "2026-12-01T02:34:28.459330+00:00",
+      "fetched_at": "2026-12-02T03:01:12.408342+00:00",
       "provider_slug": "inmotion-hosting",
       "offer_id": "98b8d524d14fa5bf"
     }
