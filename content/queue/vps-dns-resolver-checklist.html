@@ -1,0 +1,98 @@
+title: DNS Resolver Checklist for Your VPS
+date: 2026-12-09
+description: When nothing resolves on your VPS, the problem is usually local: check resolv.conf, test the resolver directly, and confirm the firewall is not blocking DNS.
+gap: vps-dns-resolver-configuration-diagnosis
+
+<h1>DNS Resolver Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-dns-resolver-checklist.png" alt="A magnifying glass over a domain name turning into an IP address, with a small question mark on a broken link beside it" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Resolution fails locally far more often than at the nameserver — test the resolver before blaming the internet. Conceptual guide; commands are standard DNS and Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: confirm it is DNS and not the network, read which resolver your server actually uses, test that resolver directly, and check the firewall is not blocking port 53 — then fix the config deliberately so a reboot does not undo it.</strong> When nothing resolves, every tool fails at once: package updates, certificate renewals, API calls, and even your own monitoring. The cause is usually local and small — a resolver config overwritten by DHCP, a firewall rule that blocks outbound DNS, or a resolver service that died quietly. The fix is quick once you find it, and the diagnosis is mostly about testing one layer at a time instead of guessing.
+</p>
+<p>
+  This checklist is about the resolver your VPS uses to look up other people's names — the client side. If your own domain does not resolve for other people, that is your domain's DNS records, not this: our <a href="/articles/vps-dns-cutover-ttl-rollback">DNS cutover and TTL guide</a> covers changing your domain's records, and our <a href="/articles/vps-reverse-dns-ptr-record">reverse DNS guide</a> covers PTR records for your server's address.
+</p>
+
+<h2>1. Confirm it is DNS, not the network</h2>
+<p>
+  A server that cannot reach anything looks the same as a server that cannot resolve names — until you test with an IP address instead of a name:
+</p>
+<pre><code>ping -c 2 8.8.8.8
+ping -c 2 dns.google
+curl -s -o /dev/null -w "%{http_code}\n" http://1.1.1.1/
+getent hosts example.com</code></pre>
+<p>
+  If the IP ping works but the name ping fails, it is DNS. If the IP ping also fails, the network itself is down and no amount of resolver config will help — check the interface, the gateway, and the provider's status page first. <code>getent hosts</code> is the honest test because it uses the same system resolver your applications use; a tool with its own resolver can succeed while everything else fails, which only confuses the diagnosis. Write down which test failed before changing anything, so you can prove the fix worked afterwards.
+</p>
+
+<h2>2. Read resolv.conf and find out who manages it</h2>
+<p>
+  The file that names your resolver is <code>/etc/resolv.conf</code>, but on many systems something else rewrites it — and editing a file that gets overwritten is the classic way to fix DNS for an hour:
+</p>
+<pre><code>cat /etc/resolv.conf
+ls -l /etc/resolv.conf
+resolvectl status 2>/dev/null | head -30
+systemctl is-active systemd-resolved</code></pre>
+<p>
+  A symlink to <code>/run/systemd/resolve/stub-resolv.conf</code> means systemd-resolved owns it, and the real settings live in <code>/etc/systemd/resolved.conf</code>. A header comment saying the file was generated means DHCP or your cloud provider's tooling wrote it, and your edit will vanish at the next lease renewal or reboot. Read the header and the symlink target first, then change the settings in the tool that owns the file — resolved.conf for systemd-resolved, the DHCP client config or netplan for DHCP-managed systems. Our <a href="/articles/vps-ssh-config-hardening-checklist">SSH hardening checklist</a> follows the same rule in a different place: change the config where it lives, not where it is copied to.
+</p>
+
+<h2>3. Test the resolver directly, bypassing the cache</h2>
+<p>
+  Once you know which resolver is configured, ask it a question directly and see what it answers — with no cache in between:
+</p>
+<pre><code>dig @8.8.8.8 example.com +short
+dig @127.0.0.53 example.com +short
+dig example.com +trace | tail -10
+nslookup example.com 1.1.1.1</code></pre>
+<p>
+  If the public resolver answers but your local stub at <code>127.0.0.53</code> does not, the problem is the local resolver service — restart it and read its logs with <code>journalctl -u systemd-resolved</code>. If nothing answers, the query may never be leaving the server at all, which points at the firewall or the network, not the resolver. A <code>+trace</code> shows each step from the root servers down, which tells you whether the failure is at your resolver, your provider's network, or the domain's own nameservers. A timeout is a different answer from a refusal: a timeout means the query went nowhere, a refusal means it arrived and was rejected, and the fix depends on which one you saw.
+</p>
+
+<h2>4. Check the firewall is not blocking port 53</h2>
+<p>
+  DNS uses UDP port 53 first and falls back to TCP — a firewall that blocks outbound UDP 53 breaks resolution while leaving everything else working, which makes it easy to misdiagnose:
+</p>
+<pre><code>ufw status verbose
+ss -tulnp | grep -E ':53\b'
+iptables -L OUTPUT -n -v | head -20</code></pre>
+<p>
+  Look for an outbound rule that drops UDP, or a default-deny outgoing policy with no DNS exception. Some providers also filter DNS at the network level and only allow their own resolvers — if direct queries to <code>8.8.8.8</code> time out but queries to the provider's resolver work, that is the network telling you which resolver to use, and fighting it is a losing battle. Our <a href="/articles/vps-firewall-first-steps">firewall first-steps guide</a> is the reference for which ports a new server should allow, and outbound DNS belongs on the allowed list. After any firewall change, repeat the direct test from step 3 to prove the port is actually open.
+</p>
+
+<h2>5. Fix the resolver config deliberately</h2>
+<p>
+  Once the cause is known, write the fix where it survives a reboot — and do not use the trick of making <code>resolv.conf</code> immutable, which breaks every tool that legitimately manages it:
+</p>
+<pre><code># /etc/systemd/resolved.conf
+[Resolve]
+DNS=1.1.1.1 8.8.8.8
+FallbackDNS=9.9.9.9
+Domains=~.</code></pre>
+<p>
+  For systemd-resolved, set the servers in <code>resolved.conf</code> and run <code>systemctl restart systemd-resolved</code>, then confirm with <code>resolvectl status</code>. For DHCP-managed systems, set the DNS servers in netplan or the DHCP client config instead, so the next lease keeps them. Pick two public resolvers from different operators so one outage does not take you down, and avoid resolvers that filter or log more than you are comfortable with — the choice is yours, but make it a choice, not an accident of whatever the image shipped with. Do not set <code>chattr +i</code> on <code>resolv.conf</code>: it stops legitimate updates, breaks upgrades, and hides the real problem until the next time something needs to change it.
+</p>
+
+<h2>6. Confirm resolution survives a reboot</h2>
+<p>
+  A DNS fix that dies on reboot is worse than no fix, because it fails on the night you are not watching. Verify it the honest way:
+</p>
+<pre><code>systemctl restart systemd-resolved && getent hosts example.com
+cat /etc/resolv.conf
+# after a maintenance reboot:
+getent hosts example.com && echo RESOLVER_OK</code></pre>
+<p>
+  The restart test proves the fix works from the config as it stands now, not from a file you edited by hand. The reboot test proves it survives the one event that rewrites network config — schedule it with your next maintenance window rather than rebooting a live server just for this. Then put resolution in monitoring: a periodic <code>getent hosts</code> check belongs next to the other health checks in our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring and alerts guide</a>, because DNS that fails silently looks exactly like every service failing at once, and the alert should say DNS, not everything.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Failure isolated to DNS: IP ping works, name lookup fails.</li>
+  <li>resolv.conf read: owner identified (systemd-resolved, DHCP, or static) before any edit.</li>
+  <li>Resolver tested directly: public resolver answers, local stub checked separately.</li>
+  <li>Firewall checked: outbound UDP/TCP 53 allowed, provider resolver policy understood.</li>
+  <li>Fix written in the owning config, not by hand-editing a generated file; no immutable flag.</li>
+  <li>Resolution confirmed after a service restart, and a reboot check scheduled.</li>
+</ul>
+<p>
+  DNS failures feel catastrophic because everything breaks at once, but the diagnosis is small and local: test the network, read the config, ask the resolver directly, check the firewall. The fix that lasts is the one written where the config actually lives — and the check that catches the next failure is a single lookup in monitoring, quietly proving every few minutes that names still resolve.
+</p>

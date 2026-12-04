@@ -397,6 +397,33 @@
       "status": "ready",
       "sha256": "e5891ca36a68726e5ab11fe40b9d61efcd52612b0599a0e96adec60338bf11c2",
       "image_sha256": "4312e65b544696cee92016191f2079c4f8fed605f1899f6c65bc3c240ba32865"
+    },
+    {
+      "date": "2026-12-07",
+      "slug": "vps-systemd-service-failure-checklist",
+      "gap": "vps-systemd-service-failure-diagnosis",
+      "target_query": "VPS systemd service failed to start diagnosis",
+      "status": "ready",
+      "sha256": "8a1e1304bf85d1670b6a85ef226b56e28da7b7b70dc93d1188f022d3e255dba5",
+      "image_sha256": "978732300402cde9d97be5e3c632a597504313829891c7c541131ab8ff1fff5b"
+    },
+    {
+      "date": "2026-12-08",
+      "slug": "vps-logrotate-retention-checklist",
+      "gap": "vps-logrotate-system-log-retention",
+      "target_query": "VPS logrotate system log retention setup",
+      "status": "ready",
+      "sha256": "5b0fcfb69063ad0b7ede234f4eca54e629130124239e6467050971a70bd34d6e",
+      "image_sha256": "de36803aa5dc8f28d852f6ea9ce96ea02abacdc494162cfee9b812e507625723"
+    },
+    {
+      "date": "2026-12-09",
+      "slug": "vps-dns-resolver-checklist",
+      "gap": "vps-dns-resolver-configuration-diagnosis",
+      "target_query": "VPS DNS resolver not working diagnosis",
+      "status": "ready",
+      "sha256": "7a8dc39a58f698b9642c65449b16741508638ff450733de88b103fff8b9f8fc4",
+      "image_sha256": "286e6a44eaabebc276ea6f040a2d2d6d068179f05375b87ff572560206660c3c"
     }
   ]
 }

@@ -1,0 +1,95 @@
+title: Logrotate Retention Checklist for Your VPS
+date: 2026-12-08
+description: System logs grow forever unless something trims them: set logrotate to compress, rotate, and delete old logs before a full disk takes the server down.
+gap: vps-logrotate-system-log-retention
+
+<h1>Logrotate Retention Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-logrotate-retention-checklist.png" alt="A stack of shrinking log files with a circular arrow above them, next to a small gauge showing disk space recovering" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Logs are useful until they fill the disk — rotation keeps the recent ones and drops the rest. Conceptual guide; commands are standard logrotate and Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: find which logs are growing, check the rotation rules that apply to them, test a rotation before you need it, and set a retention limit that fits the disk — then confirm old logs actually disappear.</strong> Every service on a VPS writes logs, and none of them stops on its own. A web server, a database, and the system journal together can quietly eat gigabytes a month, and the first symptom is usually a service that cannot write any more, or a disk that reports full at the worst possible moment. Logrotate is the tool that already exists on your server for exactly this job; it just needs to be told what to keep.
+</p>
+<p>
+  This checklist covers the classic text logs under <code>/var/log</code> and the rotation rules in <code>/etc/logrotate.conf</code> and <code>/etc/logrotate.d/</code>. The system journal has its own limits — <code>journalctl --disk-usage</code> shows how much it holds — and application logs in other directories follow the same principles with their own config files. If the disk is already full right now, start with our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> to get breathing room first, then come back and set up rotation so it does not happen again.
+</p>
+
+<h2>1. Find which logs are actually growing</h2>
+<p>
+  Rotation rules only help if they cover the files that are growing. Measure first:
+</p>
+<pre><code>du -sh /var/log/* 2>/dev/null | sort -rh | head -15
+du -sh /var/log/nginx /var/log/apache2 /var/log/mysql 2>/dev/null
+journalctl --disk-usage</code></pre>
+<p>
+  The biggest files are usually web server access logs, database slow-query logs, and the journal. A single access log can grow hundreds of megabytes a month on a busy site, and a chatty application can do the same in a week. Note the sizes and the growth rate — a log that grows 50 MB a day needs a different retention rule than one that grows 50 MB a year. If one application dominates, that application is the one to configure first; rotating everything else while the biggest log runs free solves nothing.
+</p>
+
+<h2>2. Read the rotation rules that already apply</h2>
+<p>
+  Most distributions ship sensible defaults, but installed packages add their own files, and the defaults may not match your disk. Read them:
+</p>
+<pre><code>cat /etc/logrotate.conf
+ls /etc/logrotate.d/
+cat /etc/logrotate.d/nginx</code></pre>
+<p>
+  The four settings that matter most are <code>weekly</code> or <code>daily</code> (how often a log rotates), <code>rotate 4</code> (how many old copies to keep), <code>compress</code> (gzip the old ones), and <code>missingok</code> with <code>notifempty</code> (do not error on a missing or empty log). A typical default keeps four weekly copies — about a month of history — which is fine on a large disk and far too much on a 20 GB VPS with a busy web server. Check whether each big log from step 1 has a matching file in <code>/etc/logrotate.d/</code>; a log with no rule is a log that grows forever, and that is the most common gap on a small server.
+</p>
+
+<h2>3. Test a rotation before you need it</h2>
+<p>
+  Logrotate runs on a schedule, usually daily from cron, and a broken rule fails silently until the disk fills. Test it now, in debug mode first:
+</p>
+<pre><code>logrotate -d /etc/logrotate.conf 2>&1 | head -60
+logrotate -f /etc/logrotate.d/nginx</code></pre>
+<p>
+  Debug mode (<code>-d</code>) prints what logrotate would do without doing anything — read it for errors like a missing log file, a bad permission, or a rule that matches nothing. The force flag (<code>-f</code>) performs a real rotation immediately, which is the honest test: afterwards, the current log should be small again and a compressed copy should exist beside it. If the service keeps writing to the rotated file instead of the new one, the rule needs <code>copytruncate</code> or a <code>postrotate</code> script that tells the service to reopen its logs — nginx, for example, needs a reload after rotation, and its shipped rule already includes one. A rotation that nobody ever tested is a hope, not a setup.
+</p>
+
+<h2>4. Set retention to fit the disk, not the default</h2>
+<p>
+  Retention is a trade: keep enough history to debug a problem, but not so much that logs crowd out the services. Size the rule to the disk:
+</p>
+<pre><code>daily
+rotate 7
+compress
+delaycompress
+maxsize 100M
+missingok
+notifempty</code></pre>
+<p>
+  This example rotates daily, keeps seven compressed copies, and also rotates when a log passes 100 MB even if the day is not over — <code>maxsize</code> is the setting that saves small disks from a sudden traffic spike. <code>delaycompress</code> leaves the most recent copy uncompressed, which matters when you need to grep yesterday's log in a hurry. As a rough guide, total log history should stay under about ten percent of the disk: on a 20 GB VPS that is 2 GB, and if the access log alone grows 100 MB a day, seven days of compressed history is already close to the limit. When in doubt, keep fewer days — a log you deleted is a minor loss, a disk that filled up is an outage. Our <a href="/articles/vps-docker-log-disk-usage">Docker log disk usage guide</a> covers the same sizing question for container logs, which logrotate does not touch.
+</p>
+
+<h2>5. Watch the services that log the most</h2>
+<p>
+  Rotation trims logs; it does not stop them being written. If one service is unusually noisy, the fix is at the source:
+</p>
+<pre><code>tail -20 /var/log/nginx/access.log
+grep -c ' 404 ' /var/log/nginx/access.log
+ls -lt /var/log/ | head</code></pre>
+<p>
+  A flood of 404s is usually bots probing for files that do not exist, and each probe is a log line — blocking the worst of it at the firewall cuts the log volume as well as the noise. A debug-level application log on a production server is the same story: turn the level down to warning or error once the application works. Check the newest files after a day of real traffic to confirm the growth rate matches what you planned for in step 4. If a log is still growing faster than the retention rule allows, either the rule is wrong or the service is too noisy — and both are cheaper to fix now than after the disk fills.
+</p>
+
+<h2>6. Confirm old logs actually disappear</h2>
+<p>
+  A rotation rule only works if the old copies are deleted when their time is up. Verify it the boring way:
+</p>
+<pre><code>ls -lt /var/log/nginx/ | head
+logrotate -d /etc/logrotate.conf 2>&1 | grep -iE 'removing|error' | head
+df -h /</code></pre>
+<p>
+  After a rotation, the directory should show a fresh current log, a few compressed copies, and nothing older than the <code>rotate</code> count — if copies keep piling up past the limit, the rule is not matching the files, or another rule is also rotating the same log. Debug output mentions removals when it deletes an old copy; errors there are worth reading. Then confirm the disk itself: free space should be stable or growing slowly, not shrinking week by week. Put the check in your routine alongside our <a href="/articles/vps-cron-job-monitoring-checklist">cron job monitoring checklist</a> — logrotate runs from cron, so a broken cron means broken rotation, and a monthly glance at <code>df -h</code> catches it before it matters.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Biggest logs measured, with growth rate noted — the largest log has a rule.</li>
+  <li>Rotation rules read: frequency, keep count, compression, and missing/empty handling understood.</li>
+  <li>Rotation tested in debug mode, then forced once for real — new log small, compressed copy present.</li>
+  <li>Retention sized to the disk: total log history under about ten percent of disk space.</li>
+  <li>Noisiest service checked at the source; bot noise and debug logging reduced where possible.</li>
+  <li>Old copies confirmed deleted past the keep count; free space stable week to week.</li>
+</ul>
+<p>
+  Logs are the record of what your server did, and a server with no free disk is a server that cannot do anything at all. Rotation is a small config file and a monthly glance — cheap insurance against the most boring outage there is. Set the rules, test them once, and the disk will take care of itself.
+</p>
