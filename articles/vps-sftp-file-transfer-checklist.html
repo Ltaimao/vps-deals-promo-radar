@@ -1,0 +1,88 @@
+title: SFTP File Transfer Checklist for Your VPS
+date: 2026-12-04
+description: SFTP runs over SSH, so a safe transfer is mostly key-only SSH plus a few habits: verify the host key, use a dedicated user, and check the file landed intact.
+gap: vps-sftp-file-transfer
+
+<h1>SFTP File Transfer Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-sftp-file-transfer-checklist.png" alt="A laptop with a folder on screen sending a glowing file along a dotted path to a server rack topped by a padlock" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>SFTP rides on your SSH connection, so the transfer is only as safe as the SSH setup behind it. Conceptual guide; commands are standard OpenSSH on Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: SFTP is already on your server if SSH is — it is just file transfer over the SSH connection, not a separate service to install. A safe transfer comes down to verifying the host key on first connect, logging in with a key instead of a password, using a dedicated user with a narrow directory, and checking the file arrived intact.</strong> Most SFTP problems are not transfer failures: they are people uploading to the wrong directory, overwriting the wrong file, or discovering after the fact that the connection was never encrypted at all.
+</p>
+<p>
+  If you have never set up key login, do that before anything below — our <a href="/articles/vps-ssh-key-rotation">SSH key rotation guide</a> covers generating a key pair and putting it on the server, and every step here assumes the key is already in place. Password login over SFTP is the same password login attackers guess against SSH, and it should be off.
+</p>
+
+<h2>1. Confirm the SFTP subsystem is actually enabled</h2>
+<p>
+  On most distributions SFTP works out of the box because <code>sshd_config</code> ships with the internal SFTP subsystem enabled. Check before you debug a client:
+</p>
+<pre><code>grep -i subsystem /etc/ssh/sshd_config
+sftp deploy@203.0.113.10</code></pre>
+<p>
+  You should see a line like <code>Subsystem sftp internal-sftp</code> and the test connection should drop you into an <code>sftp&gt;</code> prompt. If the subsystem line is commented out, uncomment it and restart SSH — but do it the safe way, from a second session, as our <a href="/articles/vps-ssh-lockout-recovery">SSH lockout recovery guide</a> explains, so a typo does not lock you out of your only session.
+</p>
+
+<h2>2. Verify the host key on first connect, then never again blindly</h2>
+<p>
+  The first time any SFTP client connects, it shows the server's host key fingerprint and asks whether to trust it. That prompt is the whole defence against connecting to the wrong server. Get the real fingerprint from the server itself, over a session you already trust:
+</p>
+<pre><code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre>
+<p>
+  Compare it with what the client shows, character for character. If it matches, accept it once and the client will remember it. If the fingerprint changes later and you did not rebuild the server, stop — do not click through the warning. A changed host key means the server was rebuilt or something is intercepting the connection, and either way you should find out which before sending a password or a file.
+</p>
+
+<h2>3. Give transfers their own user and their own directory</h2>
+<p>
+  Do not hand out your main login for file uploads. Create a user whose only job is moving files, and point it at one directory:
+</p>
+<pre><code>useradd -m -d /srv/uploads -s /usr/sbin/nologin uploader
+chown uploader:uploader /srv/uploads
+chmod 700 /srv/uploads</code></pre>
+<p>
+  A dedicated user limits the damage if its key leaks: the account cannot get a shell and can only reach its own directory. It also makes the audit trail readable — every upload in that directory came from that account. If several people upload, give each their own user instead of sharing one key; shared credentials are how nobody can tell who overwrote the file.
+</p>
+
+<h2>4. Set permissions so uploads cannot become executable</h2>
+<p>
+  A file that arrives with execute permission in a web directory is a risk the moment anything can run it. After an upload, check what actually landed:
+</p>
+<pre><code>ls -l /srv/uploads
+find /srv/uploads -type f -perm /111</code></pre>
+<p>
+  Uploaded files should be readable, not executable — <code>644</code> for files and <code>755</code> for directories is the usual shape. If your client uploads with odd permissions, set the umask in the SFTP session or fix permissions after each batch. This matters most for anything served by a web server: our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security checklist</a> covers why an upload directory should never be executable, and our <a href="/articles/vps-firewall-first-steps">firewall first-steps guide</a> is the reference for which ports should be open while you do any of this.
+</p>
+
+<h2>5. Transfer in a way you can resume and verify</h2>
+<p>
+  For anything larger than a config file, use a transfer method that resumes after a dropped connection and can prove the file arrived whole. <code>rsync</code> over SSH does both:
+</p>
+<pre><code>rsync -avz --partial --progress backup.tar.gz deploy@203.0.113.10:/srv/uploads/
+sha256sum backup.tar.gz
+ssh deploy@203.0.113.10 "sha256sum /srv/uploads/backup.tar.gz"</code></pre>
+<p>
+  The two checksums should match exactly. If they do not, the file is corrupt — transfer it again rather than using it. This check is worth doing every time for backups and archives: our <a href="/articles/vps-backup-offsite-rotation-checklist">offsite backup rotation guide</a> relies on exactly this habit, because a backup that silently arrived damaged is worse than no backup at all. For small files, a plain <code>put</code> in an SFTP session is fine; for anything you cannot afford to lose, verify it.
+</p>
+
+<h2>6. Close the door when the transfer is done</h2>
+<p>
+  SFTP access that stays open forever is access that gets forgotten. When a transfer account is no longer needed, remove its key or the account itself, and keep password authentication off throughout:
+</p>
+<pre><code>grep PasswordAuthentication /etc/ssh/sshd_config
+userdel -r uploader</code></pre>
+<p>
+  <code>PasswordAuthentication no</code> is the setting that matters — with it off, a leaked password is useless and only keys work. Rotate keys when someone who had access leaves the project, and review <code>~/.ssh/authorized_keys</code> for each account from time to time. An old key for a person who left months ago is still a live login until you remove it.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>SFTP subsystem enabled and a test connection reaches the <code>sftp&gt;</code> prompt.</li>
+  <li>Host key fingerprint verified against the server before the first real transfer.</li>
+  <li>Key-only login in place; password authentication off.</li>
+  <li>Transfers use a dedicated user confined to one directory, with no shell.</li>
+  <li>Uploaded files are not executable; permissions checked after the batch.</li>
+  <li>Large transfers verified with matching checksums on both ends.</li>
+  <li>Temporary transfer accounts and stale keys removed when the job is done.</li>
+</ul>
+<p>
+  SFTP done right is boring: the connection is encrypted, the key is verified, the file lands where it should, and the checksum matches. If any of those four is missing, the transfer is not finished yet — it is just a file that happens to be on the server.
+</p>
