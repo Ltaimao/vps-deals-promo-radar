@@ -1,0 +1,92 @@
+title: Systemd Service Failure Checklist for Your VPS
+date: 2026-12-07
+description: When a service won't start on your VPS, the fix is in the logs: check the unit status, read the journal, and test the config before restarting it blindly.
+gap: vps-systemd-service-failure-diagnosis
+
+<h1>Systemd Service Failure Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-systemd-service-failure-checklist.png" alt="A red warning light above a Linux terminal showing a failed service unit, with a green checkmark on a restarted service beside it" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A failed unit usually explains itself in the journal — read it before restarting. Conceptual guide; commands are standard systemd and Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: check the unit status, read the journal for the real error, test the service's config, and only then restart it — and fix the cause, not the symptom, or it will fail again at the next reboot.</strong> Almost every service on a modern VPS runs under systemd, so a service that will not start is almost always a systemd problem with a systemd answer: a bad config line, a missing file, a port already in use, or a dependency that never came up. Restarting blindly sometimes works by accident, and when it does, you have learned nothing and the failure is still waiting for you.
+</p>
+<p>
+  This checklist assumes a Linux VPS with systemd — Ubuntu, Debian, and most other distributions you are likely to rent. It covers services you installed yourself as well as services that came with the system. If the whole server is unreachable, that is a different problem: our <a href="/articles/vps-ssh-lockout-recovery">SSH lockout recovery guide</a> covers getting back in through the console first.
+</p>
+
+<h2>1. Read the unit status first, not the application log</h2>
+<p>
+  The unit status tells you whether systemd even tried to start the service, how it failed, and where the process died:
+</p>
+<pre><code>systemctl status nginx --no-pager -l
+systemctl is-active nginx
+systemctl is-enabled nginx</code></pre>
+<p>
+  Look for the <code>Active:</code> line first: <code>failed (Result: exit-code)</code> means the process itself exited with an error, while <code>inactive (dead)</code> means it never ran at all — two different problems. The status output also shows the last few log lines, which often name the exact cause: a missing directory, a permission error, or a bad option. If the unit is <code>masked</code>, someone — or a package script — deliberately disabled it, and <code>systemctl unmask</code> is part of the fix. Write down the exact exit code and the last log line before moving on; guessing from memory wastes the next three steps.
+</p>
+
+<h2>2. Read the journal, not just the last line</h2>
+<p>
+  The status output shows a few lines. The journal shows the whole story, including what happened in the seconds before the failure:
+</p>
+<pre><code>journalctl -u nginx --no-pager -n 100
+journalctl -u nginx --since "1 hour ago" --no-pager
+journalctl -xe --no-pager | tail -50</code></pre>
+<p>
+  Read backwards from the failure: the error that matters is usually a few lines above the final exit message, not the final line itself. Common findings are a config file the service cannot parse, a certificate file that expired, a data directory owned by the wrong user, or a dependency that failed first — in which case the real problem is the other unit, not this one. If the journal shows the service starting and dying in a loop, note the timestamps: a service that dies within a second of starting is failing at startup, while one that runs for minutes first is failing under load, and those need different fixes.
+</p>
+
+<h2>3. Test the config before restarting anything</h2>
+<p>
+  A large share of service failures is a config edit that was never tested. Most services ship a test command — use it:
+</p>
+<pre><code>nginx -t
+apachectl configtest
+sshd -t
+systemctl cat nginx | grep -E 'ExecStart|User|WorkingDirectory'</code></pre>
+<p>
+  A failed test names the file and line number, which is the fastest possible diagnosis. While you are there, check that the paths in the unit file actually exist: <code>ExecStart</code> pointing at a binary that was removed by an upgrade, a <code>WorkingDirectory</code> that was deleted, or a <code>PIDFile</code> directory that no longer exists will all kill a service at startup. If you edited the unit file itself, remember that systemd caches unit files — run <code>systemctl daemon-reload</code> after any change, or your fix will silently not apply. Our <a href="/articles/vps-ssh-config-hardening-checklist">SSH hardening checklist</a> covers the same habit for sshd: test the config, then reload, never the other way round.
+</p>
+
+<h2>4. Check what the service depends on</h2>
+<p>
+  A service can fail because something it needs is not there yet: the network, a mounted disk, another service, or a free port. Check each one:
+</p>
+<pre><code>systemctl list-dependencies nginx --no-pager
+ss -tlnp | grep -E ':80|:443|:6379'
+df -h /var/lib/mysql && ls -ld /var/lib/mysql</code></pre>
+<p>
+  The dependency list shows what systemd starts first — if a required unit failed, this unit never had a chance. A port already bound by another process is a classic cause: two web servers, or an old process that survived a bad restart, will both claim port 80 and the second one dies. A full disk is another: many services refuse to start, or crash immediately, when they cannot write. If the service needs the network, check whether its unit waits for it — <code>After=network-online.target</code> matters on a VPS whose network comes up slowly, and our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> covers the full-disk case in detail.
+</p>
+
+<h2>5. Fix restart loops deliberately, don't paper over them</h2>
+<p>
+  When a service fails, systemd may restart it automatically — and if the cause is still there, it restarts, fails, and restarts again forever. That loop hides the error and burns CPU:
+</p>
+<pre><code>systemctl show nginx -p Restart,StartLimitBurst,StartLimitIntervalSec
+systemctl reset-failed nginx</code></pre>
+<p>
+  Read the restart policy before changing it: <code>Restart=on-failure</code> is right for a service that should survive a crash, but it is wrong as a bandage over a startup error, because it turns a clear failure into a silent loop. If the unit has hit its start limit and systemd has stopped trying, that is systemd telling you the problem is real — <code>reset-failed</code> clears the counter, but only after you have fixed the cause. A service that needs frequent restarts to stay alive has a bug or a resource problem, and the fix belongs in the config or the application, not in a shorter restart interval.
+</p>
+
+<h2>6. Confirm it stays up, then add monitoring</h2>
+<p>
+  A service that starts is not a service that is fixed. Confirm it stays up under real conditions, then make sure you would hear about the next failure:
+</p>
+<pre><code>systemctl restart nginx && sleep 5 && systemctl is-active nginx
+systemctl enable nginx
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1/</code></pre>
+<p>
+  Wait a few seconds and check again — a service that dies after ten seconds was never really fixed. Test it the way users reach it, not just the way systemd sees it: a web server that reports active but returns errors is still down. Then put it in monitoring: our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring and alerts guide</a> covers a health check that pages you, and our <a href="/articles/vps-cron-job-monitoring-checklist">cron job monitoring checklist</a> covers the same idea for scheduled work — a check that runs and nobody reads is the same as no check at all.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Unit status read: exact failure state, exit code, and last log line noted.</li>
+  <li>Journal read back past the failure to the first error, not just the last line.</li>
+  <li>Service config tested with its own test command; unit paths verified to exist.</li>
+  <li>Dependencies checked: required units up, port free, disk not full.</li>
+  <li>Restart loop understood, not masked — start limit and restart policy read.</li>
+  <li>Service confirmed still up after a delay, tested the way users reach it, and in monitoring.</li>
+</ul>
+<p>
+  A failed service is usually telling you exactly what is wrong, in the journal, in plain text. The checklist is short because the diagnosis is short: read the status, read the journal, test the config, check the dependencies. The expensive mistakes are the ones that skip those steps — restarting blindly, masking a loop with a faster restart, or fixing the symptom and calling it done. Read first, fix once, and the next failure will be a new problem, not the same one again.
+</p>
