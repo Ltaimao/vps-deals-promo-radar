@@ -424,6 +424,33 @@
       "status": "ready",
       "sha256": "7a8dc39a58f698b9642c65449b16741508638ff450733de88b103fff8b9f8fc4",
       "image_sha256": "286e6a44eaabebc276ea6f040a2d2d6d068179f05375b87ff572560206660c3c"
+    },
+    {
+      "date": "2026-12-10",
+      "slug": "vps-oom-killer-checklist",
+      "gap": "vps-oom-killer-diagnosis",
+      "target_query": "VPS OOM killer process killed check",
+      "status": "ready",
+      "sha256": "198e60b938cf998e6a6534ac85d43143b08ff95ecdd950a9a5970ef77252f22c",
+      "image_sha256": "9f8e35ab8ca73036f27b178a893154b3bb8683b56842643368cebb9de7fc008a"
+    },
+    {
+      "date": "2026-12-11",
+      "slug": "vps-disk-io-wait-checklist",
+      "gap": "vps-disk-io-wait-diagnosis",
+      "target_query": "VPS high disk IO wait diagnosis",
+      "status": "ready",
+      "sha256": "0d78827544640b8f0d445ac055c19faa4626e619b77a757dfeff4251919cf4a2",
+      "image_sha256": "4ec31f2720d852d656021921fd12aa68bf649e61f2d0b3f5a1c04e6fca350b3b"
+    },
+    {
+      "date": "2026-12-12",
+      "slug": "vps-file-permissions-checklist",
+      "gap": "vps-file-permissions-ownership-diagnosis",
+      "target_query": "VPS file permissions ownership fix",
+      "status": "ready",
+      "sha256": "ac25f5b15d38ccf53bca67fb5dbbbaa3ec534bbc1caf6aa8d45e84edadcb35d7",
+      "image_sha256": "2964a281d61dc686e52b79ce047aaee4b619ae02c8dc2dd38d104688ee09cdf6"
     }
   ]
 }

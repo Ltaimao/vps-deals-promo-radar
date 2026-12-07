@@ -1,0 +1,99 @@
+title: OOM Killer Checklist for Your VPS
+date: 2026-12-10
+description: When the Linux OOM killer starts shooting processes on your VPS, find what ate the memory, confirm the kill in the logs, and stop it happening again.
+gap: vps-oom-killer-diagnosis
+
+<h1>OOM Killer Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-oom-killer-checklist.png" alt="A glowing RAM module with a red warning light inside a server, a robotic hand reaching toward it" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A process that dies with no error of its own was usually killed for memory — the kernel leaves a record, so read it before restarting anything. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: confirm the kill in the kernel log, find which process grew until memory ran out, decide whether it was a leak, a spike, or simply too little RAM, and then fix the cause — a limit, a config, or more memory — instead of just restarting the victim.</strong> The out-of-memory killer is the kernel's last resort: when RAM and swap are exhausted, it picks a process and kills it so the rest of the system survives. The victim rarely logs anything useful, which is why an OOM kill looks like a random crash. The evidence is in the kernel log, the fix is usually a config or a limit rather than a reboot, and the check that prevents the next one is a memory alert, not a bigger server bought in a panic.
+</p>
+<p>
+  This checklist is about the kernel killing a process because memory ran out. If your server is slow but nothing dies, that is a different problem: our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis guide</a> covers a busy system, and our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap versus RAM guide</a> covers what memory pressure looks like before the killer fires.
+</p>
+
+<h2>1. Confirm the OOM killer actually fired</h2>
+<p>
+  A service that stops with no error in its own log is the classic signature — but do not assume it was the OOM killer until the kernel says so:
+</p>
+<pre><code>dmesg -T | grep -i "out of memory" | tail -5
+journalctl -k | grep -i "killed process" | tail -5
+grep -i "out of memory" /var/log/kern.log 2>/dev/null | tail -5</code></pre>
+<p>
+  A real OOM kill leaves a line naming the victim and its memory use, in the form <code>Out of memory: Killed process 1234 (mysqld)</code>, followed by a short table of the largest memory users at the time. If those lines are absent, the process died for another reason — a crash, a bad config, or a supervisor stopping it — and chasing memory will waste your time. Note the timestamp of the kill and the victim's name before you touch anything: that pair is the anchor for everything that follows, and it tells you whether the same process has died this way before.
+</p>
+
+<h2>2. Find what actually ate the memory</h2>
+<p>
+  The victim is not always the culprit. The OOM killer scores processes by size and behaviour, so a large database often dies while a small leaking worker is what grew unchecked. Read the table the kernel printed at kill time, then check the current state:
+</p>
+<pre><code>ps aux --sort=-%mem | head -10
+free -h
+cat /proc/$(pgrep -f your-service | head -1)/status 2>/dev/null | grep -i vmrss
+smem -t -k 2>/dev/null | tail -5 || ps -eo pid,comm,rss --sort=-rss | head -10</code></pre>
+<p>
+  Compare the largest resident sizes against the server's total RAM, and look at the growth pattern, not just the snapshot: a process that grows a little every hour is leaking, a process that doubles during one job is spiking, and a process that is simply large on a small server was never going to fit. Check <code>free -h</code> for how much is genuinely available rather than cached — Linux uses free RAM as disk cache, and cache is not a shortage. The honest question is whether available memory was trending toward zero before the kill, which the kernel's own table answers better than any single snapshot taken after the fact.
+</p>
+
+<h2>3. Decide: leak, spike, or too little RAM</h2>
+<p>
+  The three causes have different fixes, and guessing wrong means the kill comes back. Use the shape of the growth to tell them apart:
+</p>
+<pre><code># memory over time, sampled every minute for ten minutes:
+for i in 1 2 3 4 5 6 7 8 9 10; do date +%H:%M; free -m | awk '/Mem:/ {print "available:", $7 " MB"}'; sleep 60; done
+# biggest consumers right now, with their start times:
+ps -eo pid,comm,rss,etime --sort=-rss | head -8</code></pre>
+<p>
+  A leak climbs steadily and never comes back down, even when the service is idle — the fix belongs in the application or its configuration, and restarting only resets the clock. A spike climbs with a specific job — an import, a backup, a report — and falls again afterwards, which points at a per-job limit or scheduling the job when the server is quiet. Too little RAM looks like everything being large at once with no single process to blame, and no amount of tuning will make the workload fit. Be honest about which one you are looking at: a leak fixed by buying RAM will leak until it fills that too, and a too-small server tuned forever will still run out.
+</p>
+
+<h2>4. Get the service back safely, then stop the next kill</h2>
+<p>
+  Restart the victim, but do it in a way that buys time instead of repeating the kill five minutes later:
+</p>
+<pre><code>systemctl restart your-service
+# while you investigate, give the kernel a cushion:
+swapon --show
+# if swap exists, check it is actually enabled; if not, add a small swap file:
+fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile</code></pre>
+<p>
+  Swap is a cushion, not a fix: it lets the kernel move idle pages aside so a spike survives, but a real leak will fill swap too, only more slowly. Restarting the service first is fine — the point is to do it while you already know the cause, not as the whole response. If the same service is killed twice in a day, stop restarting it blindly and move to the permanent fix; each kill risks data written halfway, and a database killed mid-write is how a memory problem becomes a data problem. Our <a href="/articles/vps-systemd-service-failure-checklist">systemd service failure guide</a> covers the restart and recovery steps when a service will not come back at all.
+</p>
+
+<h2>5. Apply the permanent fix: limit, tune, or resize</h2>
+<p>
+  Pick the fix that matches the cause you found in step 3. A systemd limit is the cheapest insurance on a small server:
+</p>
+<pre><code># /etc/systemd/system/your-service.service.d/limits.conf
+[Service]
+MemoryMax=1G
+MemoryHigh=800M
+# then: systemctl daemon-reload && systemctl restart your-service</code></pre>
+<p>
+  <code>MemoryMax</code> caps the service so it is throttled or stopped instead of taking the whole server down with it — one greedy worker should not be able to kill the database. For a leak, the real fix is in the application: a cache with a size cap, a worker that recycles after a set number of jobs, a query that stops loading a whole table into memory. For a spike, cap the job's concurrency or move the heavy job to a quiet hour. For too little RAM, resize the server after you have measured the actual peak — the number to buy is the measured peak plus headroom, not a guess, and the measurement comes from the sampling you did in step 3. Tuning first and resizing second is the order that keeps you from paying for RAM a leak would have eaten anyway.
+</p>
+
+<h2>6. Put memory in monitoring so the next kill is not a surprise</h2>
+<p>
+  An OOM kill should be an alert you read, not a mystery you discover when users complain. At minimum, watch available memory and the kernel log:
+</p>
+<pre><code># a lightweight check you can run from cron every five minutes:
+free -m | awk '/Mem:/ {if ($7 < 200) print "LOW_MEMORY available="$7" MB"}'
+# and watch for new kills:
+journalctl -k --since "1 hour ago" | grep -i "killed process"</code></pre>
+<p>
+  Alert when available memory falls below a threshold that leaves room to act — a few hundred megabytes on a small server, more on a busy one — and alert on any new OOM kill line, because a kill that happens once will usually happen again. Keep the memory graph next to the load graph in whatever monitoring you already have; our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring and alerts guide</a> covers where these checks belong. The goal is a warning while you still have time to restart a worker gracefully, not a post-mortem after the database has already been shot.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Kill confirmed in the kernel log: victim, timestamp, and memory table noted.</li>
+  <li>Real culprit identified: largest consumers compared against total RAM, growth pattern read.</li>
+  <li>Cause classified: steady leak, job-driven spike, or genuinely too little RAM.</li>
+  <li>Service restarted deliberately, with a swap cushion checked — not as the whole fix.</li>
+  <li>Permanent fix applied: systemd MemoryMax, application tuning, or a measured resize.</li>
+  <li>Monitoring added: available-memory alert and a watch for new OOM kill lines.</li>
+</ul>
+<p>
+  The OOM killer is not random and it is not the enemy: it is the kernel doing the least-bad thing when memory is gone, and it leaves a clear record of what happened. Read the record, find the process that grew, fix the growth, and put a memory alert in place. The next time memory runs low, you will get a warning while there is still time to act — which is the whole difference between a five-minute restart and a service that dies in the middle of the night.
+</p>

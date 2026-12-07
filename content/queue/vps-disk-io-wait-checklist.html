@@ -1,0 +1,97 @@
+title: Disk I/O Wait Checklist for Your VPS
+date: 2026-12-11
+description: High %iowait makes a fast VPS feel slow: measure the wait, find the process behind it, and tell disk, memory, and backup apart.
+gap: vps-disk-io-wait-diagnosis
+
+<h1>Disk I/O Wait Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-disk-io-wait-checklist.png" alt="A hard disk drive with a long queue of glowing data blocks waiting and a gauge needle in the red zone" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>High I/O wait means the CPU is idle because the disk cannot keep up — measure the queue before blaming the processor. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: confirm the wait is really disk I/O, find which process is queuing the writes, rule out memory pressure and scheduled jobs, then reduce the load or move it off peak — and only blame the host when the numbers prove the disk itself is the bottleneck.</strong> A server with high I/O wait feels broken: pages load slowly, commands hesitate, and the CPU looks idle at the same time, which sends people chasing the wrong problem. The wait is the time the CPU spends doing nothing because a process is blocked on disk, so the fix starts by measuring the disk queue, not by adding cores. Most cases trace to one noisy job — a backup, a log rotation, a runaway cron — and the honest measurement takes about a minute.
+</p>
+<p>
+  This checklist is about the disk being the bottleneck. If the CPU is busy rather than waiting, that is a different diagnosis: our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis guide</a> covers a loaded system, and our <a href="/articles/vps-cpu-steal-time-checklist">CPU steal time guide</a> covers the case where the host, not your disk, is the constraint.
+</p>
+
+<h2>1. Confirm it is I/O wait, not a busy CPU</h2>
+<p>
+  The first number to read is <code>%wa</code> in top — the share of CPU time spent waiting for I/O — and then the disk's own queue:
+</p>
+<pre><code>top -b -n 1 | head -5
+iostat -x 1 3
+vmstat 1 3</code></pre>
+<p>
+  Sustained <code>%wa</code> above roughly a fifth of CPU time while the system feels slow is the signature. In <code>iostat -x</code>, watch <code>await</code> (average milliseconds per request), <code>avgqu-sz</code> (how many requests are queued), and <code>%util</code> (how busy the device is): high await with a deep queue means requests are piling up, while <code>%util</code> near 100% means the device is saturated. <code>vmstat</code> shows the same story from the other side — the <code>wa</code> column and the <code>b</code> column of blocked processes. A short spike during a backup is normal; a wait that stays high for ten minutes with no job running is a problem worth chasing.
+</p>
+
+<h2>2. Find the process behind the queue</h2>
+<p>
+  A queue without a culprit is just a symptom. Ask the kernel who is actually reading and writing:
+</p>
+<pre><code>iotop -o -b -n 3
+pidstat -d 1 3
+ps -eo pid,comm,stat,wchan --sort=-stat | head -10</code></pre>
+<p>
+  <code>iotop -o</code> shows only processes doing I/O right now, ranked by throughput, which usually names the culprit in one screen — often a backup, a database checkpoint, or a log writer. <code>pidstat -d</code> gives per-process read and write rates over a few seconds, which catches a process that bursts rather than running constantly. Processes in <code>D</code> state (uninterruptible sleep) are the ones stuck on disk: a handful is normal during heavy I/O, but a growing list of them is the queue made visible. Write down the process name and its read/write rate before changing anything, so you can prove the fix worked by watching the same number fall.
+</p>
+
+<h2>3. Rule out memory pressure in disguise</h2>
+<p>
+  Disk I/O is often a memory problem wearing a disk costume: when RAM runs short, the kernel swaps pages to disk, and every swap is a disk write that shows up as I/O wait:
+</p>
+<pre><code>free -h
+vmstat 1 3
+swapon --show</code></pre>
+<p>
+  If <code>si</code> and <code>so</code> (swap in and out) in <code>vmstat</code> are non-zero while available memory is low, the disk is busy because memory is short, and the fix is memory — a limit, a config, or more RAM — not a faster disk. Check the same distinction in the other direction: high await with plenty of free memory and no swap activity points at the disk itself. This step matters because it decides where the money goes: buying faster storage for a swapping server changes nothing, and our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap versus RAM guide</a> covers how to read the memory side properly. Do not skip it just because the disk numbers look convincing on their own.
+</p>
+
+<h2>4. Check the usual suspects: backups, cron, and logs</h2>
+<p>
+  On a small VPS, the noisiest disk user is usually something you scheduled yourself and forgot about:
+</p>
+<pre><code>crontab -l
+systemctl list-timers --all | head -20
+du -sh /var/log/* 2>/dev/null | sort -h | tail -5
+ls -lt /var/lib/docker/containers/*/ 2>/dev/null | head -5</code></pre>
+<p>
+  Backups, database dumps, and log rotations are the classic offenders, especially when two of them land in the same hour. A cron job that runs a full scan or a rebuild at the same time as the backup will queue behind it and make both look slow. Docker log files deserve their own look: a container writing verbose logs without rotation can fill a disk and keep the queue busy at the same time, which our <a href="/articles/vps-docker-log-disk-usage">Docker log disk guide</a> covers in detail. If the culprit is a scheduled job, the fix is usually to move it, not to buy hardware — and our <a href="/articles/vps-cron-job-monitoring-checklist">cron job monitoring guide</a> covers how to keep track of what runs when.
+</p>
+
+<h2>5. Reduce the load: throttle, schedule, or trim</h2>
+<p>
+  Once the culprit is named, the cheapest fixes are to slow it down or move it:
+</p>
+<pre><code># run a heavy job at low I/O priority so it yields to real traffic:
+ionice -c 3 rsync -a /data/ /backup/
+# find the largest log files and rotate or trim them:
+find /var/log -type f -size +100M -exec ls -lh {} \;
+# check what is actually taking the space:
+du -sh /* 2>/dev/null | sort -h | tail -8</code></pre>
+<p>
+  <code>ionice -c 3</code> puts a bulk job in the idle class, so it only uses disk time nothing else wants — backups and rsync are the textbook use. Moving a heavy job to a quiet hour costs nothing and often fixes the symptom outright. Trimming logs and old data reduces both the queue and the risk of the disk filling up, which our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup guide</a> covers step by step. What not to do is raise a limit or add a cache and call it fixed without re-measuring: run the same <code>iostat</code> command from step 1 afterwards and confirm await and the queue actually fell.
+</p>
+
+<h2>6. When it is the host, not you</h2>
+<p>
+  Sometimes the measurement says your side is quiet and the disk is still slow — that is the point where the provider's storage becomes the suspect:
+</p>
+<pre><code># a simple, repeatable read test (run it twice; the second run is cached):
+dd if=/dev/vda of=/dev/null bs=1M count=256 status=progress 2>&1 | tail -2
+# and the same test on a file you own, to see write speed:
+dd if=/dev/zero of=/tmp/iotest bs=1M count=256 oflag=direct status=progress 2>&1 | tail -2; rm -f /tmp/iotest</code></pre>
+<p>
+  If your own I/O is light, await is high, and a simple sequential read is far slower than the storage type should allow, the bottleneck may be the host's shared storage or a noisy neighbour — and no tuning on your side will fix it. Compare against the storage interface your plan actually promises: our <a href="/articles/nvme-vs-ssd-vps-storage">NVMe versus SSD guide</a> explains what each interface can and cannot do. Before opening a ticket, gather the numbers — await, queue depth, and the test result — because a provider can act on measurements and will ignore a complaint that only says "slow". If the numbers say the disk is the ceiling and the workload is real, the honest answer is faster storage or a different plan, chosen on the measured numbers rather than a guess.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Wait confirmed as disk I/O: %wa high, await and queue depth read from iostat.</li>
+  <li>Culprit process named: iotop or pidstat shows who is reading and writing.</li>
+  <li>Memory pressure ruled out: swap activity checked, available memory read.</li>
+  <li>Scheduled jobs checked: cron, timers, backups, and Docker logs reviewed.</li>
+  <li>Load reduced: heavy job throttled with ionice or moved off peak; logs trimmed.</li>
+  <li>Fix proven: iostat re-run shows await and queue depth actually down.</li>
+</ul>
+<p>
+  High I/O wait feels like a slow server, but it is really a queue with a name on it: measure the wait, find the process, rule out memory, check your own scheduled jobs, and only then consider the disk itself. The measurement takes a minute and it decides everything that follows — including whether the fix costs nothing, a config change, or a different plan.
+</p>
