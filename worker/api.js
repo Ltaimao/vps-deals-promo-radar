@@ -4,7 +4,9 @@ import { DurableObject } from "cloudflare:workers";
  * vpsdealswire-api — subscription + price-drop alerts for vpsdealswire.com
  *
  * Endpoints:
- *   POST /api/subscribe        {email} -> pending + confirmation email (double opt-in)
+ *   POST /api/subscribe        {email, turnstileToken} -> pending + confirmation email (double opt-in)
+ *     The Turnstile token is verified server-side before anything is
+ *     written or sent; a failed check sends no email and stores nothing.
  *   GET  /api/confirm?token=   -> activate subscription (HTML page)
  *   GET  /api/unsubscribe?token= -> delete everything (HTML page)
  *   GET  /api/health          -> {ok:true}
@@ -108,6 +110,34 @@ function confirmEmailBody(link) {
   return { text, html };
 }
 
+// Turnstile bot check for the subscribe form. The token is verified with
+// Cloudflare BEFORE any pending record is written or any email is sent.
+// Fail closed: a missing secret, a network error, or a failed check all
+// reject the subscription. The secret lives in the Worker secret
+// TURNSTILE_SECRET_KEY, never in code.
+async function verifyTurnstile(token, env, ip) {
+  const secret = env.TURNSTILE_SECRET_KEY;
+  if (!secret || !token) return false;
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret,
+          response: token,
+          remoteip: ip || "",
+        }),
+      }
+    );
+    const data = await res.json();
+    return data && data.success === true;
+  } catch {
+    return false;
+  }
+}
+
 async function handleSubscribe(request, env) {
   const ctype = request.headers.get("content-type") || "";
   // No-JS fallback: a plain HTML form posts urlencoded; answer with a page.
@@ -121,7 +151,8 @@ async function handleSubscribe(request, env) {
   try {
     if (isForm) {
       const fd = await request.formData();
-      body = { email: fd.get("email") };
+      // Turnstile auto-injects cf-turnstile-response into the form.
+      body = { email: fd.get("email"), turnstileToken: fd.get("cf-turnstile-response") };
     } else {
       body = await request.json();
     }
@@ -134,11 +165,16 @@ async function handleSubscribe(request, env) {
     return fail("invalid_email", 400, "Invalid email",
       "<p>That email address doesn't look valid. Please go back and try again.</p>");
   }
-  // basic per-IP rate limit: 5 subscribes/hour
   const ip =
     request.headers.get("cf-connecting-ip") ||
     request.headers.get("x-forwarded-for") ||
     "unknown";
+  // Bot check first: no pending record and no email without a valid token.
+  if (!(await verifyTurnstile(body.turnstileToken, env, ip))) {
+    return fail("turnstile_failed", 400, "Verification failed",
+      "<p>We couldn't verify you're human. Please go back and try again.</p>");
+  }
+  // basic per-IP rate limit: 5 subscribes/hour
   const rlKey = "rl:" + (await sha256(ip)).slice(0, 16);
   const rl = parseInt((await env.SUBS.get(rlKey)) || "0", 10);
   if (rl >= 5)

@@ -13,15 +13,16 @@ class KV {
 }
 const hash=createHash('sha256').update('vpsdw:test@example.com').digest('hex');
 const ttl=30*24*60*60;
-function request(){return new Request('https://www.vpsdealswire.com/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test@example.com'})});}
+function request(){return new Request('https://www.vpsdealswire.com/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'test@example.com',turnstileToken:'valid-token'})});}
+function siteverifyMock(url){return new Response(JSON.stringify(String(url).includes('siteverify')?{success:true}:{}));}
 async function withFetch(mock,body){const original=globalThis.fetch;globalThis.fetch=mock;try{await body();}finally{globalThis.fetch=original;}}
 
 test('new and existing pending requests have TTL on email record and token',async()=>{
  for(const existing of [false,true]){
   const SUBS=new KV();
   if(existing)SUBS.map.set('sub:'+hash,JSON.stringify({status:'pending',email:'test@example.com',token:crypto.randomUUID(),created_at:'2020-01-01'}));
-  await withFetch(async()=>new Response('{}'),async()=>{
-   const response=await worker.fetch(request(),{SUBS,RESEND_API_KEY:'test-placeholder'},{});
+  await withFetch(siteverifyMock,async()=>{
+   const response=await worker.fetch(request(),{SUBS,RESEND_API_KEY:'test-placeholder',TURNSTILE_SECRET_KEY:'test-secret'},{});
    assert.equal((await response.json()).ok,true);
    assert.equal(SUBS.writes.find(w=>w.key==='sub:'+hash).options.expirationTtl,ttl);
    assert.equal(SUBS.writes.find(w=>w.key.startsWith('pending:')).options.expirationTtl,ttl);
@@ -33,9 +34,35 @@ test('new and existing pending requests have TTL on email record and token',asyn
 });
 test('confirmed subscribers are not given pending TTL or sent another confirmation',async()=>{
  const SUBS=new KV();SUBS.map.set('sub:'+hash,JSON.stringify({status:'active',email:'test@example.com'}));
- await withFetch(async()=>{throw Error('Must not send mail')},async()=>{
-  const response=await worker.fetch(request(),{SUBS},{});assert.equal((await response.json()).ok,true);
+ await withFetch(async url=>{if(String(url).includes('siteverify'))return new Response(JSON.stringify({success:true}));throw Error('Must not send mail');},async()=>{
+  const response=await worker.fetch(request(),{SUBS,TURNSTILE_SECRET_KEY:'test-secret'},{});assert.equal((await response.json()).ok,true);
   assert.ok(!SUBS.writes.some(w=>w.key==='sub:'+hash));
+ });
+});
+test('subscribe without a valid Turnstile token sends no email and writes nothing',async()=>{
+ for(const token of [undefined,'bad-token']){
+  const SUBS=new KV();let resendCalled=false;
+  await withFetch(async url=>{
+   if(String(url).includes('siteverify'))return new Response(JSON.stringify({success:false}));
+   resendCalled=true;return new Response('{}');
+  },async()=>{
+   const body={email:'test@example.com'};if(token!==undefined)body.turnstileToken=token;
+   const response=await worker.fetch(new Request('https://www.vpsdealswire.com/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),{SUBS,RESEND_API_KEY:'test-placeholder',TURNSTILE_SECRET_KEY:'test-secret'},{});
+   assert.equal(response.status,400);
+   assert.equal((await response.json()).error,'turnstile_failed');
+  });
+  assert.equal(resendCalled,false);
+  assert.ok(!SUBS.writes.some(w=>w.key.startsWith('sub:')||w.key.startsWith('pending:')));
+ }
+});
+test('no-JS form subscribe reads the Turnstile field and succeeds',async()=>{
+ const SUBS=new KV();
+ await withFetch(siteverifyMock,async()=>{
+  const params=new URLSearchParams({email:'test@example.com','cf-turnstile-response':'valid-token'});
+  const response=await worker.fetch(new Request('https://www.vpsdealswire.com/api/subscribe',{method:'POST',body:params}),{SUBS,RESEND_API_KEY:'test-placeholder',TURNSTILE_SECRET_KEY:'test-secret'},{});
+  assert.equal(response.status,200);
+  assert.match(await response.text(),/Check your inbox/);
+  assert.ok(SUBS.map.has('sub:'+hash));
  });
 });
 test('confirmation turns expiring pending record into non-expiring active subscription',async()=>{
