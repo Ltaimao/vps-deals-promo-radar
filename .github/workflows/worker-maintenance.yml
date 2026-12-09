@@ -34,4 +34,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WORKER_OPERATION: ${{ inputs.operation }}
-        run: python3 worker/publish.py --mode "$WORKER_OPERATION" --expected-ref c0bcae33c4cd6655eec78a2076eaa78eb641284a --enable-youtube-publisher
+        run: python3 worker/publish.py --mode "$WORKER_OPERATION" --expected-ref a9d1873edd911b88dfa48d885c1ee62a87a25215 --enable-youtube-publisher
