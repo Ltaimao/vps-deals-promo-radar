@@ -451,6 +451,33 @@
       "status": "ready",
       "sha256": "ac25f5b15d38ccf53bca67fb5dbbbaa3ec534bbc1caf6aa8d45e84edadcb35d7",
       "image_sha256": "2964a281d61dc686e52b79ce047aaee4b619ae02c8dc2dd38d104688ee09cdf6"
+    },
+    {
+      "date": "2026-12-13",
+      "slug": "vps-network-latency-packet-loss-checklist",
+      "gap": "vps-network-latency-packet-loss-diagnosis",
+      "target_query": "VPS high latency packet loss diagnosis",
+      "status": "ready",
+      "sha256": "5322c7ebb7be870129f2079133c29dabb069564b9953efff88fb20d10611d570",
+      "image_sha256": "ece7df043976d43da40434ca7932ee7fa8d5ae14ac0352270df3ff3db3483442"
+    },
+    {
+      "date": "2026-12-14",
+      "slug": "vps-memory-leak-diagnosis-checklist",
+      "gap": "vps-memory-leak-diagnosis",
+      "target_query": "VPS memory leak diagnosis",
+      "status": "ready",
+      "sha256": "5d8a23272695f097d1ab28d322c2a700e134f34d2cb030f6be7a4389209f5b62",
+      "image_sha256": "863fc92c87812a757a3b3e31a00c85b880b7166461d1c84668f03150343e0f2a"
+    },
+    {
+      "date": "2026-12-15",
+      "slug": "vps-service-port-unreachable-checklist",
+      "gap": "vps-service-port-unreachable-diagnosis",
+      "target_query": "VPS service port unreachable connection refused diagnosis",
+      "status": "ready",
+      "sha256": "0864191a4482ce844577a00670f355aac288b25382ed3a17e7bca00e53750bc1",
+      "image_sha256": "69af9a73de84ae1a5205e1322f739ff52ed8565e33a30dffb8e572f380f4b6b9"
     }
   ]
 }

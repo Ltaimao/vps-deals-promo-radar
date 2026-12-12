@@ -1,0 +1,89 @@
+title: VPS Service Port Unreachable Checklist
+date: 2026-12-15
+description: Connection refused, timed out, or filtered: read the error correctly, check the listener, the firewall, and the bind address, in that order.
+gap: vps-service-port-unreachable-diagnosis
+
+<h1>VPS Service Port Unreachable Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-service-port-unreachable-checklist.png" alt="A server with a row of round ports, one blocked by a prohibition sign and its cable unplugged" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Refused, timed out, and filtered are three different answers. Each one points at a different layer, and the order of checks follows from which answer you got. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: read the exact error first — refused means the server answered and nothing is listening, timeout means packets are being dropped or misrouted, and a working local connection that fails from outside means firewall or bind address — then check the listener, the bind, and the firewall in that order.</strong> "The port is unreachable" bundles together at least three different failures, and each one has a different owner. Guessing wastes the most time here: people open firewall rules for services that are not running, and restart services that are running fine behind a firewall. The error message already tells you which layer to look at, if you test deliberately instead of refreshing a browser.
+</p>
+<p>
+  This checklist assumes the server itself is up and reachable by SSH. If the service is failing to start at all, our <a href="/articles/vps-systemd-service-failure-checklist">systemd service failure checklist</a> covers that layer; if names are not resolving, start with our <a href="/articles/vps-dns-resolver-checklist">DNS resolver checklist</a> instead.
+</p>
+
+<h2>1. Get a precise error from outside</h2>
+<p>
+  Test the port directly, with a timeout you control, and note the exact wording:
+</p>
+<pre><code># from your own machine:
+nc -vz -w 5 203.0.113.10 8080
+curl -v --connect-timeout 5 http://203.0.113.10:8080/
+# refused  = host reachable, nothing accepting on that port
+# timeout  = packets dropped silently: firewall, routing, or provider filter
+# no route = addressing or routing problem before the port matters</code></pre>
+<p>
+  Connection refused is good news disguised as bad: the packets reached the server and the server answered, so networking and most firewall questions are already settled — the service is not listening, or not listening where you think. A timeout is the opposite: something is silently discarding packets, which is what firewalls with a drop policy, provider-side filters, and wrong routes all look like. Write down which one you got before touching anything; every later step depends on it.
+</p>
+
+<h2>2. Check the listener on the server</h2>
+<p>
+  On the VPS, ask the kernel what is actually listening, and on which addresses:
+</p>
+<pre><code>ss -tlnp
+# just the port you care about:
+ss -tlnp | grep ':8080'
+systemctl status YOUR-SERVICE --no-pager</code></pre>
+<p>
+  Three outcomes cover most cases. Nothing on the port means the service is down, crashed, or configured for a different port — read its logs before anything else. A listener on <code>127.0.0.1:8080</code> means the service is up but bound to localhost only, so outside connections are refused by design; this is the single most common cause when a reverse proxy was expected to front it. A listener on <code>0.0.0.0:8080</code> or <code>[::]:8080</code> means it accepts on all interfaces, and if outside tests still time out, the problem is between the internet and the process: firewall next. Note whether the listener is IPv4, IPv6, or both — a service bound only to IPv6 will refuse IPv4 clients while looking perfectly healthy in the list.
+</p>
+
+<h2>3. Test from the server itself</h2>
+<p>
+  Split inside from outside with a local connection:
+</p>
+<pre><code>curl -v --connect-timeout 3 http://127.0.0.1:8080/
+curl -v --connect-timeout 3 http://203.0.113.10:8080/</code></pre>
+<p>
+  If localhost works and the public address fails from the same machine, the service is fine and the gap is bind address or firewall. If localhost also refuses, stop looking at the network entirely — the service is not accepting, whatever its status page claims, and its own logs are the next step. If both work locally but outside tests fail, the block is at the provider edge or in transit, which changes who can fix it. This two-minute test prevents the classic hour of firewall edits for a crashed application.
+</p>
+
+<h2>4. Check both firewalls: host and provider</h2>
+<p>
+  Most VPS setups have two firewalls, and forgetting the second one is a rite of passage:
+</p>
+<pre><code>ufw status verbose
+nft list ruleset | head -50
+iptables -L -n --line-numbers | head -30</code></pre>
+<p>
+  On the host, confirm the port is allowed for the right protocol — TCP and UDP are separate rules, and a service that moved from one to the other will time out politely. Our <a href="/articles/vps-firewall-first-steps">firewall first steps guide</a> covers building these rules safely, including the order that keeps SSH reachable while you work. Then check the provider's control panel: many hosts run a cloud firewall in front of the server that no command on the server can see or change. A port open on the host and closed in the panel produces exactly the timeout symptom, and no amount of local debugging will reveal it.
+</p>
+
+<h2>5. Check the path: proxy, DNS, and address family</h2>
+<p>
+  If the port answers on the server's public address but users still cannot reach the service, look at what sits between the name and the port:
+</p>
+<pre><code>dig +short example.com A
+dig +short example.com AAAA
+curl -v --connect-timeout 5 https://example.com/</code></pre>
+<p>
+  A stale A record pointing at an old address, an AAAA record for a server with no working IPv6, or a reverse proxy that is down while the application behind it is fine — all present as "the site is unreachable" while the port itself is healthy. If a proxy fronts the service, test the application port and the proxy port separately; our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy guide</a> covers how that layer is usually wired. And if you recently changed DNS, remember caches: your test may be reaching a different address than your users are, in either direction.
+</p>
+
+<h2>6. Fix the layer that failed, then retest from outside</h2>
+<p>
+  Each layer has its own fix, and applying the wrong one creates new problems: opening a firewall port for a localhost-bound service exposes nothing but teaches you nothing, while rebinding a service to all interfaces to bypass a proxy can expose an admin panel to the internet. So fix only the layer the evidence named — start or repair the service, correct the bind address, add the host rule, add the provider rule, or repair the DNS record — and then repeat the outside test from step 1 to prove it. Finally, put an external check on the port so the next failure is an alert rather than a user report; our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers setting that up.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Exact error recorded: refused, timeout, or no route, tested with a direct port probe.</li>
+  <li>Listener verified: process, port, bind address, and address family checked with ss.</li>
+  <li>Inside versus outside split: localhost and public address both tested from the server.</li>
+  <li>Both firewalls checked: host rules and the provider control panel, right protocol included.</li>
+  <li>Path checked: DNS records, IPv6, and any reverse proxy tested separately from the app port.</li>
+  <li>Fix applied to the failing layer only, retested from outside, and monitoring added.</li>
+</ul>
+<p>
+  An unreachable port is rarely mysterious once you let the error message lead. Refused points at the service, timeout points at filtering, and works-locally points at bind or firewall — follow that order and the fix is usually a single change, verified from outside in under a minute.
+</p>

@@ -1,0 +1,95 @@
+title: VPS Latency and Packet Loss Checklist
+date: 2026-12-13
+description: High ping or dropped packets: measure from both ends, find which hop loses traffic, and separate a network problem from a busy server.
+gap: vps-network-latency-packet-loss-diagnosis
+
+<h1>VPS Latency and Packet Loss Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-network-latency-packet-loss-checklist.png" alt="A server connected by a dotted network path with a few square packets dropping out of the line" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Latency is distance plus queuing; packet loss is a fault somewhere on the path. The job is to find which hop, and whose hop it is. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: measure from both ends, run a path trace long enough to see a pattern, and find the first hop where loss appears and stays — then check whether the server itself is simply busy before blaming the network.</strong> High latency and packet loss feel like the same problem from a browser, but they have different causes. Latency is mostly distance and queuing: a far-away server is slow in a predictable way. Packet loss is a fault: something on the path — a congested link, a rate limiter, a failing interface — is dropping traffic. Treating loss like distance leads to moving servers for no reason; treating distance like loss leads to support tickets nobody can act on. This checklist separates the two.
+</p>
+<p>
+  If you have not chosen a location yet, our <a href="/articles/choose-vps-location-latency">guide to choosing a VPS location</a> covers the distance half of this problem before you buy. This checklist is for a server you already have that feels slower than it should.
+</p>
+
+<h2>1. Measure from both ends, not just your desk</h2>
+<p>
+  A single ping from your own connection mixes your local network, your ISP, the transit path, and the server into one number. Split it:
+</p>
+<pre><code># from your own machine, a few hundred packets:
+ping -c 200 203.0.113.10
+# on the VPS itself, out to a stable public resolver:
+ping -c 200 1.1.1.1
+# and check the server's own interface counters:
+ip -s link show</code></pre>
+<p>
+  If loss appears from your desk but the VPS reaches the outside cleanly, the problem is probably on the path between you and the provider, or on your side of it. If the VPS also loses packets outbound, the problem is closer to the server. The interface counters matter too: rising error or dropped counts on the server's own interface point at the virtual network layer or the host, which is provider territory. Note the time of day for every measurement — loss that only appears at peak hours is congestion, and congestion has a different fix than a broken link.
+</p>
+
+<h2>2. Trace the path and find the first bad hop</h2>
+<p>
+  A traceroute shows where delay and loss enter the path, but only if you run it long enough and read it correctly:
+</p>
+<pre><code># install if needed: apt install mtr-tiny
+mtr --report --report-cycles 200 203.0.113.10
+# or the classic tools:
+traceroute 203.0.113.10
+tracepath 203.0.113.10</code></pre>
+<p>
+  The reading rule that saves the most time: loss at an intermediate hop that does <em>not</em> continue to later hops is usually that router deprioritising traceroute replies, not real loss. Real loss starts at some hop and persists through every hop after it, including the destination. Latency works the same way: a jump at one hop that stays for the rest of the path is real distance or congestion; a spike at one hop that disappears at the next is measurement noise. Run the trace in both directions if you can — from the VPS back toward your address as well — because routing is often asymmetric and the bad hop may only exist one way.
+</p>
+
+<h2>3. Rule out the server itself</h2>
+<p>
+  A busy server answers slowly, and from outside that looks exactly like a slow network:
+</p>
+<pre><code>uptime
+top -b -n 1 | head -15
+# network throughput right now:
+sar -n DEV 1 5 2>/dev/null || cat /proc/net/dev</code></pre>
+<p>
+  If load average is high or a process is saturating the CPU, ping replies queue behind real work and latency climbs even though the network is fine. Our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis checklist</a> covers that side. Bandwidth is the other local suspect: a server pushing against its port speed or a monthly transfer cap with throttling will drop and delay packets at the edge. Our <a href="/articles/vps-bandwidth-overage-monitoring">bandwidth monitoring guide</a> shows how to check usage against your plan. Confirm the server is idle and under its limits before you conclude the path is at fault.
+</p>
+
+<h2>4. Check the local network configuration</h2>
+<p>
+  A few configuration faults imitate provider problems almost perfectly:
+</p>
+<pre><code>ip route show
+ip addr show
+# MTU mismatches cause stalls on larger packets, not small pings:
+ping -M do -s 1472 -c 20 203.0.113.10
+ping -M do -s 1400 -c 20 203.0.113.10</code></pre>
+<p>
+  If small pings pass cleanly but real transfers stall, suspect MTU: a tunnel, VPN, or overlay network that shrinks the usable packet size without the server knowing will black-hole large packets while ping looks healthy. The two ping sizes above test that — if 1472 fails and 1400 works, something on the path has a smaller MTU than the server assumes. Also confirm the default route points where you expect and that there is no leftover second default route from a migration or a VPN client; a wrong route sends replies on a longer path than requests, which reads as mysterious extra latency.
+</p>
+
+<h2>5. Gather evidence before opening a ticket</h2>
+<p>
+  Providers act on measurements, not impressions. A useful ticket contains:
+</p>
+<pre><code># save timestamped traces from both directions:
+mtr --report --report-cycles 500 203.0.113.10 &gt; /tmp/mtr-to-vps.txt
+# on the VPS, back toward your public address:
+mtr --report --report-cycles 500 203.0.113.25 &gt; /tmp/mtr-from-vps.txt</code></pre>
+<p>
+  Include the source and destination addresses, the exact times in UTC, the first hop where loss persists, and whether the server was idle at the time. That package lets a network team check the specific link instead of replying with a generic request for more information. If the loss starts inside the provider's own network or at the host interface counters, say so plainly — that is the part only they can fix. If the loss starts in a transit network neither of you controls, the realistic options are waiting for routing to change, asking the provider whether another path exists, or moving the workload closer to its users.
+</p>
+
+<h2>6. Decide: fix, move, or monitor</h2>
+<p>
+  Once you know where the problem lives, the decision is usually obvious. Loss inside the provider's network or on the host is a ticket. Loss in middle transit that comes and goes is a monitoring problem: set an external check so you know whether it is getting better or worse, as in our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a>. Pure distance — clean traces, no loss, just a high baseline ping — is a location decision, and no amount of tuning changes the speed of light. What you should not do is reboot, reinstall, or switch providers on the strength of one bad evening of ping from one desk; measure first, then act on the hop that is actually at fault.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Measured from both ends: your connection and the VPS itself, with times noted.</li>
+  <li>Path traced with enough cycles: first hop with persistent loss identified, single-hop noise ignored.</li>
+  <li>Server ruled out: load, CPU, and bandwidth checked while the problem was happening.</li>
+  <li>Local configuration checked: routes sane, MTU tested with large pings, no leftover VPN route.</li>
+  <li>Evidence saved: timestamped traces in both directions, ready for a provider ticket if needed.</li>
+  <li>Decision made on evidence: ticket, monitor, or move — not a guess.</li>
+</ul>
+<p>
+  Latency and packet loss reward methodical measurement and punish guessing. Two ping tests and one honest trace will tell you whether the fault is your server, your provider, the transit between you, or simply distance — and each of those has a different owner and a different fix. Find the hop first; the remedy follows from it.
+</p>

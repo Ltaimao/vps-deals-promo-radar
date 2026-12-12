@@ -1,0 +1,88 @@
+title: VPS Memory Leak Diagnosis Checklist
+date: 2026-12-14
+description: Memory use that only climbs until the OOM killer strikes: prove which process leaks, separate cache from real use, and fix it without daily reboots.
+gap: vps-memory-leak-diagnosis
+
+<h1>VPS Memory Leak Diagnosis Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-memory-leak-diagnosis-checklist.png" alt="Two memory modules beside a leaking container, with drops falling from a crack near its base" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A leak is memory a process takes and never gives back. The proof is a process whose resident size climbs across days, not one busy afternoon. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: watch resident memory per process over time, find the one that only ever grows, confirm it survives its own idle periods without shrinking, and fix or restart that process on a schedule you choose — instead of letting the OOM killer choose for you.</strong> A memory leak on a small VPS has a recognisable rhythm: everything is fine after a reboot, then days later the server slows, swap fills, and eventually a process is killed or the machine stops responding. Rebooting resets the clock but not the cause. The diagnosis is not hard, but it does require measuring over time rather than staring at one snapshot, because a busy process and a leaking process look identical in a single moment.
+</p>
+<p>
+  If a process has already been killed, our <a href="/articles/vps-oom-killer-checklist">OOM killer checklist</a> covers reading that evidence. This checklist is about catching the slow climb before it gets there, and our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap versus RAM guide</a> explains why swap delays the crash without preventing it.
+</p>
+
+<h2>1. Read memory correctly: cache is not a leak</h2>
+<p>
+  The first false alarm on every Linux server is the page cache. Linux uses spare RAM for cache and gives it back on demand, so "used" memory near the total is normal:
+</p>
+<pre><code>free -h
+# the line that matters is "available", not "free"
+grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo</code></pre>
+<p>
+  Judge pressure by <code>MemAvailable</code> and by swap behaviour, not by free memory. A healthy server can sit with almost no free RAM indefinitely. A leaking server shows available memory shrinking day over day while the workload stays the same, and swap use creeping up and never coming back down. Write down the available figure now; you will compare it against tomorrow's.
+</p>
+
+<h2>2. Find the process that only grows</h2>
+<p>
+  Rank processes by resident memory, then repeat the measurement later — the trend is the diagnosis:
+</p>
+<pre><code>ps -eo pid,user,rss,etime,comm --sort=-rss | head -15
+# record a timestamped snapshot to compare against:
+ps -eo pid,rss,comm --sort=-rss | head -15 &gt;&gt; /tmp/rss-history.txt
+date &gt;&gt; /tmp/rss-history.txt</code></pre>
+<p>
+  The <code>etime</code> column is the quiet giveaway: a leaking process is usually an old process, because it has had days to accumulate. A web server worker that has been up for three weeks and holds far more resident memory than its freshly started siblings is the classic shape. Compare like with like — workers of the same service should be roughly the same size, and the one that is not deserves attention. Take snapshots a few hours apart, or use your monitoring history if you have it; one snapshot proves nothing either way.
+</p>
+
+<h2>3. Confirm it is a leak, not just a busy process</h2>
+<p>
+  Legitimate memory use rises with load and falls when load passes. A leak rises and stays. Three checks separate them:
+</p>
+<pre><code># watch one suspect process over a few minutes:
+while true; do ps -o pid,rss,etime,comm -p PID; sleep 60; done
+# how much of its memory is actually resident vs mapped:
+grep -E 'VmRSS|VmSwap' /proc/PID/status
+# open file descriptors can leak too, and pin memory with them:
+ls /proc/PID/fd | wc -l</code></pre>
+<p>
+  If resident size climbs during idle periods, or never drops after the daily traffic peak passes, that is leak behaviour. If it tracks load and returns to a baseline, the process is probably just sized for its work and the real question is whether the server has enough RAM. A steadily growing file descriptor count points at a related bug — unclosed connections or files — which often travels with memory growth and gives the developer a much more specific place to look.
+</p>
+
+<h2>4. Check the usual suspects by stack</h2>
+<p>
+  Leaks live in long-running processes, and each common stack has its own tell. PHP-FPM workers that grow across requests usually point at an application or extension issue; our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning guide</a> covers pool settings, including recycling workers after a number of requests, which is a legitimate containment measure. Node and Python services often leak through caches without size limits, event listeners that accumulate, or queues that grow when a downstream service is slow. Databases are the exception to handle carefully: a database holding a large buffer pool is doing its job, and its memory should be judged against its configuration, not against zero. Redis is similar — check its configured maximum before calling its growth a leak, as in our <a href="/articles/vps-redis-cache-setup-checklist">Redis setup checklist</a>.
+</p>
+
+<h2>5. Contain first, then fix</h2>
+<p>
+  You do not need the root cause fixed today to stop the 3 a.m. crashes. Containment options, in order of preference:
+</p>
+<pre><code># systemd: cap a service's memory and restart it cleanly at the cap
+# in the unit file, under [Service]:
+# MemoryMax=512M
+# Restart=on-failure
+systemctl daemon-reload
+# PHP-FPM: recycle workers in the pool config
+# pm.max_requests = 500</code></pre>
+<p>
+  A memory cap with automatic restart turns an uncontrolled OOM kill of a random process into a controlled restart of the known leaker. Worker recycling does the same job inside PHP-FPM. A scheduled restart during your quietest hour is the bluntest version and still better than an unplanned outage. None of these fix the leak; they buy you a stable server while you or the software's maintainer fix it properly. Whatever you choose, alert on available memory trending down so you hear about the next leak from monitoring, not from users.
+</p>
+
+<h2>6. Fix the cause, or make the decision explicit</h2>
+<p>
+  With snapshots in hand, the fix conversation gets specific: which process, how fast it grows, whether growth correlates with a particular request type or background job, and what changed before it started. Check whether an update is available — leaks are common bug-fix material, and running an old version to avoid change can cost more than the upgrade. If the software is yours, the growth rate and the descriptor count narrow the search considerably. If it is not yours and no fix exists, say the quiet part out loud: the service gets a memory cap and a restart schedule, sized so restarts are rare and invisible, and that becomes the operating plan rather than a nightly surprise.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Memory read correctly: available and swap trend judged, page cache not mistaken for a leak.</li>
+  <li>Suspect identified: resident size ranked, process age noted, snapshots recorded over time.</li>
+  <li>Leak confirmed: growth during idle periods or no return to baseline after peaks; descriptors checked.</li>
+  <li>Stack checked: worker recycling, cache limits, and database or Redis configuration reviewed.</li>
+  <li>Containment in place: memory cap, recycling, or scheduled restart, plus an alert on the trend.</li>
+  <li>Cause addressed or decision made explicit: update, fix, or a deliberate restart plan.</li>
+</ul>
+<p>
+  A memory leak is one of the few server problems that announces itself days in advance, in plain numbers, to anyone who writes the numbers down. Measure the trend, name the process, contain it on your schedule, and the reboot-every-few-days ritual goes away — replaced by either a fix or a plan you chose on purpose.
+</p>
