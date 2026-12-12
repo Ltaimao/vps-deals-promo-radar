@@ -1,0 +1,110 @@
+title: File Permissions Checklist for Your VPS
+date: 2026-12-12
+description: A 403 or a failed deploy is often just ownership: read the permissions, find who should own the files, and fix them without opening everything up.
+gap: vps-file-permissions-ownership-diagnosis
+
+<h1>File Permissions Checklist for Your VPS</h1>
+<figure class="article-illustration"><img src="/articles/vps-file-permissions-checklist.png" alt="A brass padlock and key in front of stacked file folders on a server, one folder marked with a shield" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Most permission errors are ownership errors: the file is fine, it just belongs to the wrong user. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: read the error and the permissions together, find out which user the process actually runs as, fix the ownership rather than loosening the mode, and never reach for 777 — then check what will overwrite your fix next time.</strong> Permission errors are the most misdiagnosed problem on a small VPS because the symptom and the cause live in different places: the web server says forbidden, the deploy fails with a terse error, and the file itself looks perfectly normal when you look at it as root. Root sees everything, so the only honest way to read a permission problem is from the point of view of the user that needs the access. The fix is usually one ownership change, and the dangerous fix — opening everything to everyone — is the one that feels fastest.
+</p>
+<p>
+  This checklist is about files your own services need to read or write. If the problem is reaching the server at all, that is access, not permissions: our <a href="/articles/vps-ssh-config-hardening-checklist">SSH hardening checklist</a> covers who can log in, and our <a href="/articles/vps-sftp-file-transfer-checklist">SFTP file transfer guide</a> covers moving files onto the server in the first place.
+</p>
+
+<h2>1. Read the error and the permissions together</h2>
+<p>
+  A permission error without the permission bits is a guess. Get both in the same minute:
+</p>
+<pre><code>ls -la /var/www/html/
+namei -l /var/www/html/index.html
+stat -c '%a %U:%G %n' /var/www/html/index.html</code></pre>
+<p>
+  <code>ls -la</code> shows the mode and owner of each file; <code>namei -l</code> is the more useful command because it shows every directory on the path, and a single unreadable parent directory blocks everything below it no matter how open the file itself is. A 403 on a file with mode 644 usually means a parent directory is 700 for the wrong user, not that the file needs opening. Read the application's error log too — the web server's error log names the exact file it could not read, which is worth more than guessing from the browser's generic message. Write down the path, the owner, and the mode before changing anything.
+</p>
+
+<h2>2. Find out which user the process actually runs as</h2>
+<p>
+  The fix depends on who needs the access, and that user is rarely root:
+</p>
+<pre><code>ps -eo user,comm | grep -E 'nginx|apache|php-fpm' | head -10
+# who owns the running web worker:
+ps aux | grep -E 'nginx: worker|apache2' | head -5
+# and which user your deploy or SFTP login uses:
+whoami; id</code></pre>
+<p>
+  A web server typically runs workers as <code>www-data</code> on Debian and Ubuntu or <code>nginx</code> on some other systems, while PHP-FPM pools often run as a different user again — and each of them needs its own access. A file owned by root with mode 644 is readable by the web server but not writable, which is exactly right for code and exactly wrong for an uploads directory. The confusion usually starts when files are created by two different users: you upload as one user, the application writes as another, and each new file inherits the wrong owner. Knowing the two usernames is the whole diagnosis; everything after it is mechanical.
+</p>
+
+<h2>3. Fix ownership, not the mode</h2>
+<p>
+  When the wrong user owns the file, changing the owner is the fix. Loosening the mode is the shortcut that creates the next problem:
+</p>
+<pre><code># give the web content to the web user:
+chown -R www-data:www-data /var/www/html
+# or keep your deploy user as owner and add the web user to the group:
+chown -R deploy:www-data /var/www/html
+chmod -R g+rX /var/www/html
+# an uploads directory the application must write to:
+chown www-data:www-data /var/www/html/uploads && chmod 775 /var/www/html/uploads</code></pre>
+<p>
+  The group approach is usually the better one on a server you also deploy to: you stay the owner, the web user gets group access, and neither of you has to become the other. <code>g+rX</code> adds group read and directory execute without touching anything else, which keeps files readable and directories traversable without making anything writable by the group. Set ownership on the directory the application writes to, not on the whole tree — an uploads directory needs write access, the code around it does not, and the difference is the whole security model. Our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security guide</a> follows the same principle in a different place: give each part exactly the access it needs, and no more.
+</p>
+
+<h2>4. Set the right mode: 755, 644, and almost never 777</h2>
+<p>
+  The standard modes exist for a reason, and deviating from them should have a reason too:
+</p>
+<pre><code># the safe defaults for web content:
+find /var/www/html -type d -exec chmod 755 {} \;
+find /var/www/html -type f -exec chmod 644 {} \;
+# directories the application writes to, and only those:
+chmod 775 /var/www/html/uploads
+chmod 770 /var/www/html/storage
+# never this:
+# chmod -R 777 /var/www/html</code></pre>
+<p>
+  Directories need the execute bit to be entered, files need read to be served, and almost nothing on a web server needs to be writable by everyone. Mode 777 means any process on the server can replace your code, which turns a small bug in any other service into a full compromise of your site — and it is also the first thing a security review flags. If a guide tells you to use 777, the guide is wrong; the correct answer is always to find which user needs the access and give it to that user, as in step 3. The one exception people reach for is a shared directory between two users, and the group approach in step 3 covers that without opening the files to the world.
+</p>
+
+<h2>5. Check what will overwrite your fix</h2>
+<p>
+  A permission fix that reverts itself is worse than no fix, because it fails on the next deploy when nobody is watching:
+</p>
+<pre><code># what umask do new files get?
+umask
+# what does your deploy create, and as whom?
+ls -la /var/www/html/ | head -10
+# PHP-FPM pool user, if the application runs under it:
+grep -E '^(user|group|listen.owner)' /etc/php/*/fpm/pool.d/www.conf 2>/dev/null</code></pre>
+<p>
+  A umask of 022 creates files as 644 and directories as 755, which is the sane default; a umask of 077 creates files only their owner can read, which breaks a web server that runs as a different user. Deploy tools, rsync, and unzipped archives all bring their own ownership and modes with them, so a fix applied by hand can vanish with the next deployment. If the same permission problem returns after every deploy, the fix belongs in the deploy process — a <code>chown</code> step, a shared group, or an rsync flag that preserves the right ownership — not in another manual round of chmod. Our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning guide</a> covers the pool user setting that decides who the application runs as, which is the other half of this same problem.
+</p>
+
+<h2>6. Mind the special cases: keys, uploads, and security modules</h2>
+<p>
+  A few files have modes that are enforced, not just recommended, and getting them wrong fails loudly:
+</p>
+<pre><code># SSH refuses keys with loose permissions:
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+# an uploads directory should be writable but not executable:
+chmod 775 /var/www/html/uploads
+# if a file looks right and still fails, check for a security module:
+ls -Z /var/www/html/index.html 2>/dev/null
+aa-status 2>/dev/null | head -10</code></pre>
+<p>
+  SSH will ignore an <code>authorized_keys</code> file that is group- or world-writable, which produces a login failure that looks like a key problem. An uploads directory that is executable lets an attacker run whatever gets uploaded, so it should be writable by the application and never executable. And if the permissions look right and access still fails, a mandatory access control module — SELinux or AppArmor — may be denying it at a layer below the file mode; the file context from <code>ls -Z</code> or a denial in the audit log is the evidence. These are the cases where the mode is not the problem at all, and no amount of chmod will fix them.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Error and permissions read together: path, owner, and mode noted, parent directories checked with namei.</li>
+  <li>Process user identified: web server and PHP-FPM users known, deploy user known.</li>
+  <li>Ownership fixed: right user or group owns the files; mode not loosened to compensate.</li>
+  <li>Modes set to standard values: 755 directories, 644 files, writable only where the application writes.</li>
+  <li>Fix made durable: umask and deploy process checked so the next deploy does not revert it.</li>
+  <li>Special cases covered: SSH key modes, uploads not executable, security module checked if access still fails.</li>
+</ul>
+<p>
+  Permission errors look mysterious from the browser and obvious from the shell: read the bits, find the user that needs access, fix the ownership, and keep the modes standard. The dangerous shortcut is always the same — opening everything to everyone — and it is never the fix. A server where each file belongs to the right user and has the right mode is a server where the next deploy works the first time, which is the whole point of getting this right.
+</p>
