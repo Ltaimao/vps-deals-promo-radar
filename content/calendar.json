@@ -478,6 +478,33 @@
       "status": "ready",
       "sha256": "0864191a4482ce844577a00670f355aac288b25382ed3a17e7bca00e53750bc1",
       "image_sha256": "69af9a73de84ae1a5205e1322f739ff52ed8565e33a30dffb8e572f380f4b6b9"
+    },
+    {
+      "date": "2026-12-16",
+      "slug": "vps-http-502-bad-gateway-checklist",
+      "gap": "vps-http-502-bad-gateway-diagnosis",
+      "target_query": "VPS 502 bad gateway nginx upstream diagnosis",
+      "status": "ready",
+      "sha256": "171eb0a2766283b15523ad2f410fc6017f05e902859b6c2c467a516883b96559",
+      "image_sha256": "36aacb213470bf12f41b69d2c961cff85230ad0206fc689a5fdf795891836879"
+    },
+    {
+      "date": "2026-12-17",
+      "slug": "vps-open-file-limit-checklist",
+      "gap": "vps-open-file-descriptor-limit-diagnosis",
+      "target_query": "VPS too many open files EMFILE limit",
+      "status": "ready",
+      "sha256": "322df5e82821ea45a8b5a36b30f06c24a0d15e51d15e715fc5a50867f2b2401e",
+      "image_sha256": "bbb643eb219cc31ed80d13027634a8323f6f924e6230d4adb22a2d597099e6b7"
+    },
+    {
+      "date": "2026-12-18",
+      "slug": "vps-inode-exhaustion-checklist",
+      "gap": "vps-inode-exhaustion-diagnosis",
+      "target_query": "VPS no space left on device inode full",
+      "status": "ready",
+      "sha256": "fc4193c7209cf62a265ab41694a74784bd5a35653029607fc2cc296fd760a45f",
+      "image_sha256": "555aa2cd45a2efd2f54cf3dcfbaa3424b10f32247c8c7d52395ab0ec0cfe4549"
     }
   ]
 }

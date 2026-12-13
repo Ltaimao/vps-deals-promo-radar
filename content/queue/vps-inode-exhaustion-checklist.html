@@ -1,0 +1,91 @@
+title: VPS Inode Exhaustion Checklist
+date: 2026-12-18
+description: Disk shows free space but writes fail with "No space left"? Check inodes, find the directory full of tiny files, and clear it safely.
+gap: vps-inode-exhaustion-diagnosis
+
+<h1>VPS Inode Exhaustion Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-inode-exhaustion-checklist.png" alt="A storage drive filled with many tiny file tiles leaving no room for a new one" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A filesystem can run out of file slots long before it runs out of bytes. Millions of tiny files are the usual cause. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: if writes fail with "No space left on device" while the disk clearly has free gigabytes, check inodes — the filesystem's fixed supply of file slots — find the directory holding millions of tiny files, and remove or rotate them; freeing bytes will not help because bytes were never the constraint.</strong> Every file, directory, and symlink consumes one inode regardless of size. A cache, session store, or mail queue that creates a small file per item can exhaust inodes on a disk that looks half empty, and every service on that filesystem then fails to create files at once.
+</p>
+<p>
+  This is the companion failure to ordinary disk-full. If the disk genuinely is out of bytes, our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> covers finding and removing the large consumers safely. The two checks take a minute together and should always be run as a pair.
+</p>
+
+<h2>1. Check inodes alongside bytes</h2>
+<p>
+  Run both views of the same filesystem:
+</p>
+<pre><code>df -h
+df -i
+# IUse% at 100% with Use% well below it = inode exhaustion</code></pre>
+<p>
+  The inode report shows total, used, and free file slots per filesystem. If IUse% is at or near 100% on the filesystem where writes fail, you have the diagnosis; note which mount point it is, because the cleanup must happen on that filesystem, not another one. If both reports look comfortable, the write failure is something else — permissions, a read-only remount after a filesystem error, or a quota — and our <a href="/articles/vps-file-permissions-checklist">file permissions checklist</a> is a better next step.
+</p>
+
+<h2>2. Find the directory holding the tiny files</h2>
+<p>
+  Count files per top-level directory on the affected filesystem, then drill down:
+</p>
+<pre><code>for d in /var/* /home/* /tmp; do
+  echo "$(find "$d" -xdev -type f 2&gt;/dev/null | wc -l) $d"
+done | sort -rn | head</code></pre>
+<p>
+  Repeat the count inside the largest directory until one folder clearly owns the problem. The usual suspects are application caches, PHP session files, mail queues and spool directories, package caches, and log directories where rotation silently stopped. A directory with hundreds of thousands of small files, most of them old, is the signature. Be patient with the count on a stressed filesystem, and avoid tools that sort or stat every file more than necessary.
+</p>
+
+<h2>3. Understand what creates them before deleting</h2>
+<p>
+  Deleting the pile without stopping the source buys days, not a fix:
+</p>
+<pre><code>ls -lt /path/to/directory | head
+ls /path/to/directory | head
+# names and timestamps usually identify the creator</code></pre>
+<p>
+  File naming patterns and timestamps normally identify the owning application and its rate of creation. Check whether that application has its own cleanup that is disabled, misconfigured, or failing — a session garbage collector that never runs, a cache with no expiry, a queue whose consumer died. If a service is actively writing there, plan the cleanup with the service in mind: removing files a running process expects can cause errors of its own, while stopping the service briefly may be the cleaner path.
+</p>
+
+<h2>4. Remove safely, in batches</h2>
+<p>
+  Deleting millions of files with a single glob can fail or stall; delete by age in batches instead:
+</p>
+<pre><code># preview what would go: files older than 30 days
+find /path/to/directory -type f -mtime +30 | head
+# then delete in batches
+find /path/to/directory -type f -mtime +30 -print0 | xargs -0 -r -n 1000 rm -f
+df -i</code></pre>
+<p>
+  Choose the age threshold from the application's real needs — sessions older than their lifetime, cache entries past expiry — rather than deleting everything and discovering what mattered. Watch inode usage fall as batches complete, and expect the deletion itself to take a while on a busy disk. If the pile is logs, fix rotation as part of the same job; our <a href="/articles/vps-logrotate-retention-checklist">logrotate retention checklist</a> covers keeping log growth bounded by policy instead of by emergency.
+</p>
+
+<h2>5. Prevent the refill</h2>
+<p>
+  Once space is back, close the loop that filled it:
+</p>
+<ul>
+  <li>Enable or repair the application's own cleanup, expiry, or garbage collection.</li>
+  <li>Put caches and session stores on a size or count cap where the application supports one.</li>
+  <li>If a queue consumer died and let files accumulate, monitor the queue depth, not just the service.</li>
+  <li>For container hosts, remember image layers and container logs consume inodes too; our <a href="/articles/vps-docker-log-disk-usage">Docker log disk usage guide</a> covers bounding that growth.</li>
+</ul>
+<p>
+  Recreating the filesystem with more inodes is possible only by reformatting, which is rarely worth it on a VPS; controlling file counts is almost always the right answer, because the workload that created millions of tiny files usually did not need to keep them.
+</p>
+
+<h2>6. Monitor inode usage, not just bytes</h2>
+<p>
+  Most disk alerts watch bytes only, which is exactly why inode exhaustion surprises people. Add inode percentage to the same checks that watch disk space, alerting well before 100% so cleanup is scheduled work rather than an outage. Our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers making those alerts reach you in time to act.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Both reports checked: df -h for bytes and df -i for inodes, same filesystem.</li>
+  <li>File counts per directory identified the folder owning the pile.</li>
+  <li>Creating application identified, with its cleanup state understood.</li>
+  <li>Old files removed in batches by age, inode usage verified falling.</li>
+  <li>Source controlled: expiry, caps, rotation, or queue monitoring in place.</li>
+  <li>Inode percentage added to routine disk monitoring and alerts.</li>
+</ul>
+<p>
+  Inode exhaustion feels impossible — free space everywhere, writes failing anyway — until you know files themselves are rationed. Check df -i whenever df -h disagrees with the error, clear the tiny-file pile by age, and stop whatever was refilling it.
+</p>

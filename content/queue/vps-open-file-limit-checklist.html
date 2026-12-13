@@ -1,0 +1,83 @@
+title: VPS Open File Limit Checklist
+date: 2026-12-17
+description: "Too many open files" is a per-process limit, not a disk problem. Find which process hit it, why descriptors leak, and raise the right limit.
+gap: vps-open-file-descriptor-limit-diagnosis
+
+<h1>VPS Open File Limit Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-open-file-limit-checklist.png" alt="A server with a stack of open file folders reaching a ceiling bar" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Every socket, file, and pipe a process holds counts against one ceiling. When the ceiling is hit, unrelated-looking errors appear everywhere. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "Too many open files" (EMFILE) means one process reached its open-file-descriptor limit — sockets, files, and pipes all count — so identify that process, check whether descriptors are leaking or the limit is simply too low for its real workload, and raise the limit in the service definition rather than in your shell.</strong> The error is famously misleading: it surfaces as failed database connections, refused accepts, and broken log writes, none of which mention files. Treating each symptom separately wastes hours; the descriptor count is the single number that explains all of them.
+</p>
+<p>
+  This checklist covers the per-process limit, which is what applications almost always hit. The system-wide ceiling exists too, but it is far higher and rarely the binding constraint on a VPS. If the failing process is also being restarted by its service manager, our <a href="/articles/vps-systemd-service-failure-checklist">systemd service failure checklist</a> covers that side.
+</p>
+
+<h2>1. Confirm the error and name the process</h2>
+<p>
+  Search the logs for the exact wording, then tie it to a process:
+</p>
+<pre><code>journalctl --since "1 hour ago" --no-pager | grep -i -E 'too many open files|EMFILE' | head
+ps aux --sort=-%mem | head</code></pre>
+<p>
+  Note which service reports it and when it started. A service that ran for weeks and then began failing usually has a slow descriptor leak; a service that fails minutes after every start under load is more likely undersized for its connection count. That distinction decides the fix: raising the limit cures undersizing permanently, but only delays a leak.
+</p>
+
+<h2>2. Count the descriptors the process actually holds</h2>
+<p>
+  Compare current usage against the limit the process really runs under:
+</p>
+<pre><code>PID=$(pgrep -o YOUR-APP)
+ls /proc/$PID/fd | wc -l
+grep -i 'open files' /proc/$PID/limits
+cat /proc/sys/fs/file-nr</code></pre>
+<p>
+  The first number is descriptors in use right now; the limits file shows the soft limit the process is actually bound by, which is often not the value you set in your shell. If usage sits at or near the soft limit, you have found the ceiling. The last command shows system-wide allocated file handles against the system maximum — useful for ruling the global limit in or out, but on most VPS setups it will be nowhere near its ceiling while one process is already stuck.
+</p>
+
+<h2>3. See what the descriptors are</h2>
+<p>
+  The composition tells you whether this is load or a leak:
+</p>
+<pre><code>ls -l /proc/$PID/fd | awk '{print $NF}' | sort | uniq -c | sort -rn | head -20
+ss -tanp | grep $PID | awk '{print $1}' | sort | uniq -c</code></pre>
+<p>
+  Thousands of sockets in CLOSE_WAIT usually mean the application is not closing connections its peers already closed — a leak pattern, often in code that handles errors without releasing the connection. Thousands of ESTABLISHED sockets may simply be real traffic, in which case the limit is undersized. Many descriptors pointing at the same log or data file, or at deleted files, suggests files opened repeatedly without closing. Watching the count over a few minutes helps too: a count that climbs steadily at constant traffic is a leak; a count that tracks traffic and falls when traffic falls is sizing.
+</p>
+
+<h2>4. Raise the limit where the service actually reads it</h2>
+<p>
+  For a systemd service, the limit belongs in the unit, not in limits.conf and not in your login shell:
+</p>
+<pre><code># /etc/systemd/system/YOUR-APP.service.d/limits.conf
+[Service]
+LimitNOFILE=65536
+
+sudo systemctl daemon-reload
+sudo systemctl restart YOUR-APP
+grep -i 'open files' /proc/$(pgrep -o YOUR-APP)/limits</code></pre>
+<p>
+  Verify the new value in the running process, not just in the file — a limit that was edited but never applied is a common reason this problem "comes back". Choose a value with headroom over observed peak usage rather than the largest number available; each descriptor is cheap, but an absurd limit can mask a leak until it becomes a memory problem instead. If the process is a reverse-proxied app, remember the proxy holds descriptors too, and its worker limits may need the same treatment; our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy guide</a> covers that layer's configuration.
+</p>
+
+<h2>5. Fix the leak if there is one</h2>
+<p>
+  If step 3 showed CLOSE_WAIT pileups or a steadily climbing count, raising the limit only buys time. The durable fixes are in the application: close connections on error paths, set timeouts on outbound requests so dead peers are released, and reuse connection pools instead of opening a fresh connection per request. Until a fix ships, a scheduled restart during quiet hours can keep the service alive, but treat that as a tourniquet with an expiry date, not a solution — and watch whether the restart interval has to keep shrinking, which means the leak is accelerating.
+</p>
+
+<h2>6. Monitor the count so the next approach is visible</h2>
+<p>
+  Descriptor exhaustion is predictable days ahead if you graph usage against the limit. A simple periodic check of the count for your main services, alerting at a fraction of the limit rather than at failure, turns the next incident into a maintenance task. Our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers wiring alerts so they reach you before users do. If the underlying cause turns out to be general resource pressure rather than descriptors specifically, our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis checklist</a> helps separate CPU, memory, and I/O saturation.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Exact error confirmed in logs and tied to a named process.</li>
+  <li>Current descriptor count compared with the process's real soft limit.</li>
+  <li>Descriptor composition inspected: CLOSE_WAIT pileup versus real connections.</li>
+  <li>Leak versus undersizing decided from the count's behaviour over time.</li>
+  <li>Limit raised in the service definition and verified in the running process.</li>
+  <li>Usage monitored against the limit with an early alert threshold.</li>
+</ul>
+<p>
+  "Too many open files" is a ceiling, not a mystery. Count what the process holds, decide whether it should hold that much, and set the limit where the service actually reads it — then graph the count so you see the ceiling coming next time.
+</p>
