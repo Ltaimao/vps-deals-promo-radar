@@ -1,0 +1,84 @@
+title: VPS Docker Container Restart Loop Checklist
+date: 2026-12-20
+description: A container restarting every few seconds is telling you why in its logs and exit code. Read those first, then check config, volumes, and resources.
+gap: vps-docker-restart-loop-diagnosis
+
+<h1>VPS Docker Container Restart Loop Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-docker-container-restart-loop-checklist.png" alt="A container box caught in a circular restart arrow" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A restart loop is a container failing fast and being relaunched by its restart policy. The failure reason is almost always in the last lines of its log. Conceptual guide; commands are standard Docker.</figcaption></figure>
+<p>
+  <strong>Short answer: when a Docker container on your VPS restarts every few seconds, read its logs and exit code before changing anything — the container is crashing for a specific reason such as a bad config value, a missing file or volume, a port already in use, or running out of memory, and the restart policy is faithfully relaunching it into the same failure.</strong> The loop itself is not the disease; it is the symptom repeating. Stopping the loop to read the evidence calmly is step one, and guessing at fixes while it flaps wastes the clearest diagnostic information you have.
+</p>
+<p>
+  A restart loop also burns CPU, fills logs, and can crowd out healthy services on a small VPS, so it deserves prompt attention even when the affected service is not critical.
+</p>
+
+<h2>1. Confirm the loop and note the exit code</h2>
+<p>
+  List containers with their status and restart counts:
+</p>
+<pre><code>docker ps -a
+docker inspect -f '{{.RestartCount}} {{.State.ExitCode}} {{.State.OOMKilled}}' &lt;container&gt;</code></pre>
+<p>
+  A status showing "Restarting" or an uptime measured in seconds, with a climbing restart count, confirms the loop. The exit code narrows the search immediately: 0 means the process finished normally and the restart policy relaunched it — common when a container was meant to run a one-off task; 1 is a general application error; 126 and 127 point at a command that cannot execute or does not exist, often a wrong entrypoint or a script with Windows line endings; 137 means the process was killed, frequently by the out-of-memory killer, which the OOMKilled flag above confirms directly.
+</p>
+
+<h2>2. Read the last log lines, not the first</h2>
+<p>
+  The container usually prints its reason right before dying:
+</p>
+<pre><code>docker logs --tail 100 &lt;container&gt;
+docker logs --tail 100 --timestamps &lt;container&gt;</code></pre>
+<p>
+  Read from the bottom up. A stack trace, a "permission denied" on a data directory, a "connection refused" to a database that is not up yet, or a config file parse error each point at a different fix. If the logs are empty, the process may be dying before it can log — check the entrypoint and command actually configured in the image or compose file, and try running the same command manually in a throwaway container to see its output directly.
+</p>
+<p>
+  Be careful with log volume while you work: a fast loop can write enormous logs. Our <a href="/articles/vps-docker-log-disk-usage">Docker log disk usage guide</a> covers capping log size so a flapping container cannot fill the disk and take the whole VPS down with it.
+</p>
+
+<h2>3. Check the usual configuration suspects</h2>
+<ul>
+  <li><strong>Environment and config:</strong> a missing or renamed environment variable, a secret file that was not mounted, or a config value the new image version no longer accepts. Compare against the version that last worked.</li>
+  <li><strong>Volumes and permissions:</strong> a bind-mounted directory owned by the wrong user, a volume that was deleted, or a path that exists on your laptop but not on the VPS. Permission errors in the log are the tell.</li>
+  <li><strong>Ports:</strong> another service already listening on the published port, so the container fails to bind and exits. Check what owns the port on the host.</li>
+  <li><strong>Dependencies:</strong> the application starts before its database or cache accepts connections and exits instead of retrying. Healthchecks and startup ordering in compose, or retry logic in the app, fix this properly; a restart loop that eventually succeeds is still a loop.</li>
+  <li><strong>Architecture and image:</strong> an image built for a different CPU architecture, or a tag that moved to a version with breaking changes. Pinning image tags to versions you have tested prevents surprise upgrades on redeploy.</li>
+</ul>
+
+<h2>4. Rule out memory pressure</h2>
+<p>
+  On a small VPS, a container can be killed for memory seconds after starting, especially if a limit is set too low or the host itself is exhausted. Exit code 137 with OOMKilled true settles it. Check the container's memory limit against what the application actually needs, and check host memory and swap overall; our <a href="/articles/vps-oom-killer-checklist">OOM killer checklist</a> and <a href="/articles/vps-swap-vs-ram-memory-pressure">swap versus RAM guide</a> cover reading those signals. Raising a limit without checking the host total just moves the kill elsewhere.
+</p>
+
+<h2>5. Stop the flapping while you fix it</h2>
+<p>
+  You do not have to debug against a moving target. Pause the restart behaviour, fix the cause, then start cleanly:
+</p>
+<pre><code>docker update --restart=no &lt;container&gt;
+docker stop &lt;container&gt;
+# fix the cause, then:
+docker start &lt;container&gt;
+docker logs -f --tail 50 &lt;container&gt;</code></pre>
+<p>
+  Watch the first start after the fix all the way to steady state: the process stays up, healthchecks pass, and the service answers. Only then restore the restart policy you actually want. For most long-running services <code>unless-stopped</code> is the sensible default; <code>always</code> also restarts containers you deliberately stopped after a daemon restart, which surprises people during maintenance.
+</p>
+<p>
+  If the container is managed by systemd rather than a Docker restart policy, the same logic applies one layer up — our <a href="/articles/vps-systemd-service-failure-checklist">systemd service failure checklist</a> covers reading that unit's journal and exit status.
+</p>
+
+<h2>6. Make the next loop visible early</h2>
+<p>
+  A container can loop for days on a VPS nobody watches, quietly burning resources. Monitor restart counts or container health alongside your other checks so a climbing count alerts you within minutes. Our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers alerting that reaches you; add "container restarted more than a few times in an hour" to it.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Restart count, exit code, and OOMKilled flag read before changing anything.</li>
+  <li>Last log lines identified the failure: config, volume, port, dependency, or memory.</li>
+  <li>Image tag and architecture confirmed; entrypoint verified if logs were empty.</li>
+  <li>Memory limit checked against real need and host total.</li>
+  <li>Loop paused during the fix, first clean start watched to steady state.</li>
+  <li>Restart policy restored deliberately, restart-count alerting added.</li>
+</ul>
+<p>
+  A restart loop looks chaotic, but it is one of the most honest failures on a VPS: the same crash, repeated, with the reason printed each time. Read the exit code and the last log lines, fix that specific cause, and the loop ends because the failure did.
+</p>

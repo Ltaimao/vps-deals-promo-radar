@@ -505,6 +505,33 @@
       "status": "ready",
       "sha256": "fc4193c7209cf62a265ab41694a74784bd5a35653029607fc2cc296fd760a45f",
       "image_sha256": "555aa2cd45a2efd2f54cf3dcfbaa3424b10f32247c8c7d52395ab0ec0cfe4549"
+    },
+    {
+      "date": "2026-12-19",
+      "slug": "vps-database-too-many-connections-checklist",
+      "gap": "vps-database-connection-limit-diagnosis",
+      "target_query": "VPS database too many connections fix",
+      "status": "ready",
+      "sha256": "59cd755e466bc54a8c50a4185b601471a05616109d4818a61f37515757470d5c",
+      "image_sha256": "52e73c5bc29b3752d1b5d449eeccf9ecefd79f991ba62b39a566d696d7231e4f"
+    },
+    {
+      "date": "2026-12-20",
+      "slug": "vps-docker-container-restart-loop-checklist",
+      "gap": "vps-docker-restart-loop-diagnosis",
+      "target_query": "Docker container restart loop VPS fix",
+      "status": "ready",
+      "sha256": "71ac5a653cc48e69f42c602fd68a88e59caeb61abb70ea58aec7359cd352920f",
+      "image_sha256": "95f4538e876a174c2897582d34b75b635bc1a766b7de4de87a8674313eb6186c"
+    },
+    {
+      "date": "2026-12-21",
+      "slug": "vps-read-only-filesystem-checklist",
+      "gap": "vps-read-only-filesystem-diagnosis",
+      "target_query": "VPS read-only file system fix",
+      "status": "ready",
+      "sha256": "771b3175b46cc0383809fde963194caeadb8450255f8559a7658da5d8ae94c5a",
+      "image_sha256": "5057bf772cdd41195e1ab90b3daa1bc915c67957fe0ce2894425228a5aa61a33"
     }
   ]
 }
