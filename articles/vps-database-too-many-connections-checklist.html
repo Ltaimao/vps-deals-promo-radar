@@ -1,0 +1,88 @@
+title: VPS Database Too Many Connections Checklist
+date: 2026-12-19
+description: "Too many connections" on a VPS usually means leaked or idle connections, not a limit that is simply too low. Find who holds them before raising it.
+gap: vps-database-connection-limit-diagnosis
+
+<h1>VPS Database Too Many Connections Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-database-too-many-connections-checklist.png" alt="Many connection lines converging on one database cylinder, with a few turned away" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Every open connection costs the database memory and a slot. When slots run out, new visitors are refused even though the server looks idle. Conceptual guide; commands are standard MySQL and PostgreSQL.</figcaption></figure>
+<p>
+  <strong>Short answer: when a site on a VPS starts failing with "too many connections", do not raise the connection limit first — find out who is holding the existing connections, because on a small server the cause is usually idle or leaked connections from the application, and a higher limit only lets the leak consume more memory before the same failure returns.</strong> Each connection reserves memory on the database side whether it is doing work or sitting idle, so on a 1–2 GB VPS a few hundred idle connections can be a real cost, and the limit exists partly to protect the server from exactly that.
+</p>
+<p>
+  The error appears suddenly and often at a quiet moment, which confuses people: traffic did not spike, yet nobody new can connect. That pattern — gradual accumulation, then a wall — is the signature of connections being opened faster than they are closed.
+</p>
+
+<h2>1. Confirm the database is really at its limit</h2>
+<p>
+  Check current usage against the configured maximum before changing anything. In MySQL or MariaDB:
+</p>
+<pre><code>SHOW STATUS LIKE 'Threads_connected';
+SHOW VARIABLES LIKE 'max_connections';
+SHOW STATUS LIKE 'Max_used_connections';</code></pre>
+<p>
+  In PostgreSQL:
+</p>
+<pre><code>SELECT count(*) FROM pg_stat_activity;
+SHOW max_connections;</code></pre>
+<p>
+  If current connections sit at or near the maximum, the diagnosis is confirmed. If they are far below it, the error may come from a per-user limit, a connection pool in the application, or a proxy in front of the database — check where the error message actually originates before tuning the server.
+</p>
+
+<h2>2. See who holds the connections and what they are doing</h2>
+<p>
+  The process list is the most informative screen in this whole checklist. In MySQL:
+</p>
+<pre><code>SHOW FULL PROCESSLIST;
+-- group by user, host, and state to spot the pile-up</code></pre>
+<p>
+  In PostgreSQL, group the activity view:
+</p>
+<pre><code>SELECT usename, application_name, state, count(*)
+FROM pg_stat_activity
+GROUP BY usename, application_name, state
+ORDER BY count(*) DESC;</code></pre>
+<p>
+  Read the result by state. Many connections in <em>Sleep</em> (MySQL) or <em>idle</em> (PostgreSQL) means the application opens connections and does not return them — a missing close, a pool configured far larger than the database allows, or several application workers each with their own generous pool. Many connections actively running the same slow query points elsewhere: connections pile up because each one waits, and the fix is the query or a missing index, not the limit. Connections stuck in a lock wait state mean one transaction is blocking the rest.
+</p>
+
+<h2>3. Check the application pool arithmetic</h2>
+<p>
+  Connection pools multiply quietly. A common VPS setup runs several PHP-FPM or application workers, and if each worker process keeps its own pool, the real ceiling is workers multiplied by pool size — easily several times the database limit, with every worker believing it is being modest. Our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning checklist</a> covers sizing worker counts against memory; apply the same arithmetic to connections. The pool total across all workers and all sites sharing one database should stay comfortably below the database maximum, leaving headroom for administrative access when things go wrong.
+</p>
+<p>
+  Also check for a second application, a cron job, or an old site on the same server quietly holding its own pool. On a multi-site VPS, the site that breaks is often not the site that caused it.
+</p>
+
+<h2>4. Shorten idle lifetimes instead of only raising limits</h2>
+<p>
+  Databases can reclaim connections that sit idle too long. In MySQL, <code>wait_timeout</code> and <code>interactive_timeout</code> control how long an idle connection survives; the defaults are measured in hours, which is far longer than most web requests need. In PostgreSQL, <code>idle_in_transaction_session_timeout</code> kills sessions that opened a transaction and went silent — a particularly damaging kind of leak because those sessions also hold locks and block cleanup.
+</p>
+<p>
+  Set these deliberately rather than copying values from a blog: long enough that normal application behaviour is untouched, short enough that a leak drains in minutes instead of accumulating for a day. Then fix the leak itself if you can find it — a script that connects without closing, an error path that skips cleanup — because timeouts are a safety net, not a repair.
+</p>
+
+<h2>5. Raise the limit only with the memory maths done</h2>
+<p>
+  Sometimes the limit genuinely is too low for legitimate load. Raising it is fine when you have done the arithmetic: estimate per-connection memory from your buffer and sort settings, multiply by the new limit, and confirm the total still fits the VPS alongside the web server and cache. Our <a href="/articles/vps-oom-killer-checklist">OOM killer checklist</a> explains what happens when that sum is wrong — the kernel chooses a process to kill, and the database is a frequent candidate. Raise in modest steps, restart or reload as your database requires, and watch actual usage afterwards rather than assuming.
+</p>
+<p>
+  Keep a few connections reserved for administration. PostgreSQL does this with <code>superuser_reserved_connections</code>; in MySQL, a user with the SUPER privilege can connect past the limit. Either way, you want a way in during the incident, not after it.
+</p>
+
+<h2>6. Monitor connection count like disk space</h2>
+<p>
+  Connection exhaustion is predictable hours in advance if anyone is watching the count climb. Add current connections as a percentage of the maximum to the same monitoring that watches disk and memory, alerting well before 100%. Our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers making those alerts reach you. A slow upward drift across days is a leak announcing itself; catching it at 70% turns an outage into a routine fix.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Current connections compared with the configured maximum, error source confirmed.</li>
+  <li>Process list grouped by user and state; idle pile-up distinguished from slow queries and lock waits.</li>
+  <li>Pool arithmetic done across all workers and sites sharing the database.</li>
+  <li>Idle timeouts set deliberately; the underlying leak fixed or at least identified.</li>
+  <li>Any limit increase backed by per-connection memory maths, with admin headroom kept.</li>
+  <li>Connection usage added to routine monitoring with an early alert.</li>
+</ul>
+<p>
+  "Too many connections" feels like a capacity problem, but on a VPS it is usually a housekeeping problem: connections opened and never returned. Count who holds them, fix the pool arithmetic, and only then decide whether the limit itself deserves to move.
+</p>
