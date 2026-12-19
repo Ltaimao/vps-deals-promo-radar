@@ -1,0 +1,71 @@
+title: VPS Port Already in Use Checklist
+date: 2026-12-22
+description: "Address already in use" means something is already listening on that port. Identify the owner before killing anything or moving your service.
+gap: vps-port-already-in-use-diagnosis
+
+<h1>VPS Port Already in Use Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-port-already-in-use-checklist.png" alt="Two server plugs competing for a single network socket" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>One listening socket per address and port: when a service refuses to start with "address already in use", another process got there first. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "bind: address already in use" on a VPS almost always means another process is already listening on that exact address and port, and the fix is to identify that process first — with <code>ss -tlnp</code> — then decide whether it is the old copy of your own service, a different service that legitimately owns the port, or a leftover you can stop, rather than killing whatever you find or moving your service to a random port.</strong> The error is the kernel protecting you from two services silently sharing one endpoint, so treat it as information, not an obstacle to force past.
+</p>
+<p>
+  It typically appears after a deploy, a crashed restart, a config change that moved a service onto a port another stack already uses, or when a container publishes a host port that a native service already holds. The checklist below separates those cases in minutes.
+</p>
+
+<h2>1. Find exactly who is listening</h2>
+<p>
+  Ask the kernel which process owns the port, substituting your port number:
+</p>
+<pre><code>sudo ss -tlnp 'sport = :8080'
+sudo ss -ulnp 'sport = :8080'</code></pre>
+<p>
+  The first command covers TCP, the second UDP — a service can fail on one while the other looks free. Note the process name and PID, and also the local address column: a listener on <code>127.0.0.1:8080</code> and one on <code>0.0.0.0:8080</code> conflict differently, because the wildcard address covers loopback too, while two specific addresses can coexist. If <code>ss</code> shows nothing but the bind still fails, check whether the failing service runs in a container or another network namespace, where its view of the port differs from the host's.
+</p>
+
+<h2>2. Decide whether the owner should be there</h2>
+<p>
+  Identify the process before touching it:
+</p>
+<pre><code>ps -fp &lt;PID&gt;
+sudo systemctl status &lt;PID&gt;
+cat /proc/&lt;PID&gt;/cmdline | tr '\0' ' '; echo</code></pre>
+<p>
+  Three outcomes are common. First, it is your own service already running — a previous instance that did not stop, or systemd already started it — in which case the new copy is the problem, not the old one. Second, it is a different legitimate service: a web server on 80/443, a database on its default port, a panel agent. Then your service needs a different port or a reverse proxy in front, not a kill. Third, it is a stale leftover from a crashed deploy or a forgotten test process, which you can stop deliberately once you have confirmed nothing depends on it.
+</p>
+
+<h2>3. Stop the right thing, the clean way</h2>
+<p>
+  Prefer the service manager over a raw kill, so the process is not immediately restarted by its supervisor:
+</p>
+<pre><code>sudo systemctl stop &lt;service&gt;
+docker ps --format '{{.Names}} {{.Ports}}'</code></pre>
+<p>
+  If the owner is a container publishing the host port, stop or reconfigure that container rather than killing its proxy process, which Docker will simply respawn. If you do have to signal a process directly, send TERM first and give it time to close connections and flush state; reserve KILL for a process that ignores TERM, and understand that an unclean kill of a database or queue can trade a port conflict for a recovery job. After stopping, re-run the <code>ss</code> check to confirm the port is actually free before starting your service.
+</p>
+
+<h2>4. Watch for TIME_WAIT and other false conflicts</h2>
+<p>
+  Sometimes no process is listening, yet binding still fails briefly after a restart. Sockets in TIME_WAIT state can block a rebind when the application does not set SO_REUSEADDR, which most servers do but hand-rolled scripts often do not:
+</p>
+<pre><code>ss -tan state time-wait 'sport = :8080'</code></pre>
+<p>
+  TIME_WAIT clears on its own, typically within a minute or two. If restarts keep colliding with it, the durable fix is in the application's socket options, not in kernel tuning. Also check for a second instance of your own service started by a different mechanism — a cron job, a panel, and systemd can each believe they own the same daemon. Our <a href="/articles/vps-systemd-service-failure-checklist">systemd service failure checklist</a> covers reading the unit state when the supervisor is part of the confusion.
+</p>
+
+<h2>5. Prevent the next collision</h2>
+<p>
+  Keep a simple inventory of which service owns which port on the VPS, and check it before adding anything new. Prefer binding internal services to <code>127.0.0.1</code> and exposing only the reverse proxy publicly, which both reduces collisions and shrinks the attack surface. When a port must move, update every place that references it — proxy upstream, firewall rule, monitoring check, and documentation — in the same change, or the service will start cleanly and still be unreachable, which is the failure mode in our <a href="/articles/vps-service-port-unreachable-checklist">service port unreachable checklist</a>.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Listening process identified by name and PID, for both TCP and UDP.</li>
+  <li>Owner classified: your own running instance, a legitimate other service, or a stale leftover.</li>
+  <li>Stopped via its service manager or container tooling, TERM before KILL.</li>
+  <li>Port confirmed free with <code>ss</code> before restarting your service.</li>
+  <li>TIME_WAIT ruled out, or the application's socket options fixed.</li>
+  <li>Port inventory, proxy, firewall, and monitoring updated together.</li>
+</ul>
+<p>
+  A port conflict is two pieces of software disagreeing about ownership. Resolve the disagreement on paper first, and the restart becomes the easy part.
+</p>

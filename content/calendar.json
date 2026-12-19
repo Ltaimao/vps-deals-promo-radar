@@ -532,6 +532,33 @@
       "status": "ready",
       "sha256": "771b3175b46cc0383809fde963194caeadb8450255f8559a7658da5d8ae94c5a",
       "image_sha256": "5057bf772cdd41195e1ab90b3daa1bc915c67957fe0ce2894425228a5aa61a33"
+    },
+    {
+      "date": "2026-12-22",
+      "slug": "vps-port-already-in-use-checklist",
+      "gap": "vps-port-already-in-use-diagnosis",
+      "target_query": "VPS port already in use fix",
+      "status": "ready",
+      "sha256": "10f12d2574e24e1b3b21f6275a399d89593cf66bab14bf45c7233cdbe73dd746",
+      "image_sha256": "4bad1712c11a4f364e2b1db8252226390640a5f57e7e02ec8cbcd4360f7405f1"
+    },
+    {
+      "date": "2026-12-23",
+      "slug": "vps-apt-dpkg-lock-checklist",
+      "gap": "vps-apt-dpkg-lock-diagnosis",
+      "target_query": "apt dpkg lock VPS fix",
+      "status": "ready",
+      "sha256": "c4433f6a95d3b8ec62fd6b34e17cf2b7d32695ee126a0684942f8563c0a1d95b",
+      "image_sha256": "8cfb49ae134ffc037c9d125e1ab24a9eac600bbd0a0cc143fd525646b433d405"
+    },
+    {
+      "date": "2026-12-24",
+      "slug": "vps-http-504-gateway-timeout-checklist",
+      "gap": "vps-http-504-diagnosis",
+      "target_query": "VPS 504 gateway timeout fix",
+      "status": "ready",
+      "sha256": "123730b22660f98910d59de025d33de3cfcdec20bf0cea4c27dd8da2f5131c03",
+      "image_sha256": "b443fbee0f3f578b4ac39fbcbee1f67eed4a1da74e122d4b64c4b97da8d8b81f"
     }
   ]
 }
