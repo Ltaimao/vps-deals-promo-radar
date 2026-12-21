@@ -1,0 +1,69 @@
+title: VPS Nginx 413 Upload Too Large Checklist
+date: 2026-12-27
+description: A 413 means the upload exceeded a size limit somewhere in the chain. Find which layer rejected it before raising limits everywhere.
+gap: vps-nginx-413-diagnosis
+
+<h1>VPS Nginx 413 Upload Too Large Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-nginx-413-upload-too-large-checklist.png" alt="An oversized parcel that does not fit through a server doorway" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A 413 is a size refusal: the request body was larger than a limit at the proxy, the application, or both. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: an HTTP 413 — "request entity too large" in older Nginx wording, "content too large" in the current standard — means the uploaded file or request body exceeded a size limit, most often Nginx's client_max_body_size, which defaults to just 1 MB, or the PHP and application limits behind it.</strong> The fix is to raise the limit at every layer the upload passes through, to a value you choose deliberately, rather than disabling limits entirely.
+</p>
+<p>
+  Uploads cross several gates in sequence: the reverse proxy, then PHP or the application runtime, then the application itself. Raising only the first gate moves the failure to the next one.
+</p>
+
+<h2>1. Confirm which layer rejected the upload</h2>
+<p>
+  The Nginx error log names its own limit explicitly:
+</p>
+<pre><code>sudo tail -50 /var/log/nginx/error.log</code></pre>
+<p>
+  "client intended to send too large body" means Nginx stopped the request before the application saw it. If the log is clean but the application reports a size error, the rejection happened further in — PHP, the framework, or a media library setting. Note the size of the file that failed and the smallest size that succeeds; that boundary usually matches one of the configured limits exactly, which tells you which gate to adjust.
+</p>
+
+<h2>2. Raise client_max_body_size where it belongs</h2>
+<p>
+  Set the limit in the server or location block that handles uploads, scoped as narrowly as practical:
+</p>
+<pre><code>location /upload/ {
+    client_max_body_size 64M;
+}</code></pre>
+<p>
+  Putting it in the http block raises it for every site on the server; a location-scoped value keeps the rest of the site at the safer default. Large limits are not free: each concurrent upload holds connections and temporary disk space, so pick a ceiling based on what users genuinely need to send, with some headroom, rather than an enormous number. Reload after testing the configuration, and retest with a file just above the old limit. Our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security checklist</a> covers related hardening for upload endpoints.
+</p>
+
+<h2>3. Align the PHP limits behind the proxy</h2>
+<p>
+  If PHP handles the upload, two settings both apply, and the smaller one wins:
+</p>
+<pre><code>php -i | grep -E 'upload_max_filesize|post_max_size'</code></pre>
+<p>
+  upload_max_filesize caps each individual file; post_max_size caps the whole request body, so it must be at least as large as the file limit plus the rest of the form. Edit the php.ini your FPM pool actually uses — the command line may read a different file — then restart or reload PHP-FPM. Also check memory_limit and max_execution_time for very large files, since a slow upload on a small VPS can hit a time limit that looks like a size problem. Our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning checklist</a> helps size these against available memory.
+</p>
+
+<h2>4. Check the application and any CDN in front</h2>
+<p>
+  Many applications enforce their own maximum: a CMS media setting, a framework request limit, or a per-user quota. Search the application settings for upload or attachment limits and raise them to match. If a CDN or another proxy sits in front of the VPS, it may impose its own request-size ceiling that no server change can override — in that case large uploads may need to go directly to object storage with signed URLs instead of through the web server. Test with a direct request to the origin, bypassing the CDN, to see whether the 413 follows the file or the path.
+</p>
+
+<h2>5. Verify end to end and watch disk space</h2>
+<p>
+  Upload a file near the new ceiling and confirm it arrives complete, then check where temporary upload files land and that the disk has room for several at once:
+</p>
+<pre><code>df -h
+du -sh /var/lib/nginx/body 2&gt;/dev/null</code></pre>
+<p>
+  Nginx buffers large request bodies to disk by default, so a small VPS with several simultaneous big uploads can fill its disk and turn a fixed 413 into a site-wide failure. Our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> helps reclaim room, and if uploads still fail with a gateway error rather than a 413, the <a href="/articles/vps-http-502-bad-gateway-checklist">502 bad gateway checklist</a> is the next stop.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Rejecting layer identified from logs and the failing size.</li>
+  <li>client_max_body_size raised, scoped to the upload location.</li>
+  <li>PHP upload and post limits aligned, FPM reloaded.</li>
+  <li>Application and CDN limits checked, not just the server.</li>
+  <li>Near-ceiling upload verified; temp disk headroom confirmed.</li>
+</ul>
+<p>
+  A 413 is several gates agreeing to refuse. Open each one deliberately, to the same chosen size, and uploads stop being a guessing game.
+</p>

@@ -559,6 +559,33 @@
       "status": "ready",
       "sha256": "123730b22660f98910d59de025d33de3cfcdec20bf0cea4c27dd8da2f5131c03",
       "image_sha256": "b443fbee0f3f578b4ac39fbcbee1f67eed4a1da74e122d4b64c4b97da8d8b81f"
+    },
+    {
+      "date": "2026-12-25",
+      "slug": "vps-http-403-forbidden-checklist",
+      "gap": "vps-http-403-diagnosis",
+      "target_query": "VPS 403 forbidden nginx fix",
+      "status": "ready",
+      "sha256": "539606319e4d18e4f6d7a4e942ac92719f5316d89cd0d82dcfc28405933b2081",
+      "image_sha256": "e6b11ce0a5e6c9c1bdad6da46e9cae1da31565bba8a93b28bcefa9f4a5a6ab68"
+    },
+    {
+      "date": "2026-12-26",
+      "slug": "vps-ssh-connection-timed-out-checklist",
+      "gap": "vps-ssh-connection-timeout-diagnosis",
+      "target_query": "SSH connection timed out VPS fix",
+      "status": "ready",
+      "sha256": "f5413fd235b5497f8f8534a04f31f11452be4b0a56cd3c3a7bfa20c46db0a85e",
+      "image_sha256": "954a4f171a8ab1ec08f9c258d1fad6049fc4de25cd0a44d085ad456f7a8eb86f"
+    },
+    {
+      "date": "2026-12-27",
+      "slug": "vps-nginx-413-upload-too-large-checklist",
+      "gap": "vps-nginx-413-diagnosis",
+      "target_query": "nginx 413 request entity too large fix",
+      "status": "ready",
+      "sha256": "058dd72f4edd75690c057604c0943e0561c87465ddeb0e591ac5d701b5b313a7",
+      "image_sha256": "84b4b8f55ccfe141a16143f474ea8009d3e5690b762f2c3a2b26afd2188dc102"
     }
   ]
 }
