@@ -1,0 +1,83 @@
+title: VPS Read-Only Filesystem Checklist
+date: 2026-12-21
+description: Writes failing with "Read-only file system" means the kernel remounted it to protect your data. Find the trigger before forcing it back to read-write.
+gap: vps-read-only-filesystem-diagnosis
+
+<h1>VPS Read-Only Filesystem Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-read-only-filesystem-checklist.png" alt="A storage drive with a padlock, refusing new writes" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>When the kernel detects filesystem damage, it remounts the filesystem read-only to stop the damage spreading. Treat it as a warning, not an inconvenience. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: if writes on your VPS suddenly fail with "Read-only file system", the kernel has usually remounted that filesystem read-only after detecting errors, and the right response is to find out why — check the kernel log, verify the filesystem, and confirm your backups — before remounting it read-write, because forcing writes onto a damaged filesystem can turn recoverable corruption into permanent data loss.</strong> This failure is distinct from permission errors: files look normal, reads work, services may keep running, but nothing can be written, logged, or updated, so databases and sessions fail in confusing ways.
+</p>
+<p>
+  It can also be deliberate: a filesystem mounted read-only by configuration, a container with a read-only root, or a snapshot mount. The checklist below separates the deliberate cases from the emergency one quickly.
+</p>
+
+<h2>1. Confirm which filesystem is read-only</h2>
+<p>
+  Check the mount table for the affected path:
+</p>
+<pre><code>findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS /path/that/fails
+mount | grep ' ro[,)]'</code></pre>
+<p>
+  Note exactly which mount point is read-only. If it is a data volume or a single mount rather than the root filesystem, the blast radius is smaller and your options are better. If the root filesystem is read-only, expect logging, package management, and most services to be impaired, and plan around a possible reboot into recovery.
+</p>
+
+<h2>2. Read the kernel log for the trigger</h2>
+<p>
+  The kernel almost always explains itself at the moment of the remount:
+</p>
+<pre><code>dmesg | tail -100
+journalctl -k --since '-2 hours' | grep -iE 'error|remount|read-only|I/O'</code></pre>
+<p>
+  Look for filesystem error messages naming the device, journal aborts, or I/O errors from the underlying disk. On a VPS, I/O errors can also mean a problem at the provider's storage layer rather than inside your guest — that distinction matters, because no amount of in-guest repair fixes failing host storage, and it becomes a support ticket with timestamps and log excerpts attached. Note the time of the first error; everything after it is consequence, not cause.
+</p>
+
+<h2>3. Protect the data before repairing anything</h2>
+<p>
+  While the filesystem is still readable, copy what matters most to somewhere else — another mount, another server, object storage — starting with databases and configuration that exist nowhere else. Reads usually still work, and this may be the last easy chance to take them. Our <a href="/articles/vps-backup-offsite-rotation-checklist">offsite backup rotation checklist</a> covers keeping copies that do not depend on the same disk. If you already have verified backups, confirm the most recent one actually restores; our <a href="/articles/vps-snapshot-restore-test">snapshot restore test guide</a> explains why an untested backup is a hope rather than a plan.
+</p>
+<p>
+  Resist the urge to remount read-write "just to grab a quick backup first" — reading works fine read-only, and writing is the risky direction.
+</p>
+
+<h2>4. Check the filesystem properly</h2>
+<p>
+  Filesystem checks must run on an unmounted filesystem, or from a rescue environment for the root filesystem. For a data volume:
+</p>
+<pre><code>umount /mnt/data
+fsck -n /dev/vdb1   # -n reports without modifying; review before repairing</code></pre>
+<p>
+  Run the no-modify pass first and read what it finds. Minor journal replay is routine after an unclean shutdown; extensive corruption, repeated errors, or a check that cannot complete points at deeper trouble. For the root filesystem, most VPS providers offer a rescue mode or recovery console — boot into it, run the check there, and only then boot normally. If errors keep returning after a clean check and reboot, suspect the storage underneath and involve the provider before trusting the disk again.
+</p>
+
+<h2>5. Remount read-write only when the cause is understood</h2>
+<p>
+  Once the filesystem checks clean — or the cause was a deliberate mount option you have corrected — remount and verify:
+</p>
+<pre><code>mount -o remount,rw /mnt/data
+touch /mnt/data/.write-test &amp;&amp; rm /mnt/data/.write-test
+findmnt -o TARGET,OPTIONS /mnt/data</code></pre>
+<p>
+  Then restart the services that failed while read-only, in dependency order, and watch their logs: databases in particular may need recovery time, and some applications will have queued errors or half-written state from the read-only window. Check the obvious state — recent orders, uploads, sessions, cron jobs that could not write — rather than assuming a clean resume. If the filesystem flips back to read-only, stop forcing it; that repetition is the kernel insisting, and the next step is provider support or migrating to a fresh volume, not another remount.
+</p>
+<p>
+  Distinguish this from neighbouring failures while you are here: a genuinely full disk is covered by our <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a>, and ownership or mode problems by our <a href="/articles/vps-file-permissions-checklist">file permissions checklist</a>. All three block writes, but only this one signals possible corruption.
+</p>
+
+<h2>6. Watch for the warning signs next time</h2>
+<p>
+  Filesystem errors rarely arrive without earlier hints in the kernel log. Add disk and filesystem error monitoring to your routine checks, and make sure alerts reach you — our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring checklist</a> covers the alerting side. A read-only remount caught in minutes, with backups current, is an incident; the same event discovered days later, after services have silently failed to write, is a data-loss investigation.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Affected mount point identified; deliberate read-only mounts ruled out.</li>
+  <li>Kernel log read for the first error and its timestamp.</li>
+  <li>Critical data copied off while reads still worked; backups verified.</li>
+  <li>Filesystem checked unmounted or from rescue mode, no-modify pass first.</li>
+  <li>Remounted read-write only after a clean check, write verified, services restarted in order.</li>
+  <li>Repeated remounts treated as a storage problem for the provider, not forced again.</li>
+</ul>
+<p>
+  A read-only filesystem is the kernel choosing your data over your uptime. Honour that choice: read the log, protect what you can still read, check the filesystem properly, and only then let writes resume.
+</p>
