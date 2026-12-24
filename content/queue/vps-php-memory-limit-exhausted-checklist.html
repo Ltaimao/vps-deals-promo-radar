@@ -1,0 +1,52 @@
+title: VPS PHP Memory Limit Exhausted Checklist
+date: 2026-12-30
+description: Allowed memory size exhausted means one PHP request hit its ceiling. Find the script and the real limit before raising anything.
+gap: vps-php-memory-limit-diagnosis
+
+<h1>VPS PHP Memory Limit Exhausted Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-php-memory-limit-exhausted-checklist.png" alt="A memory gauge pushed into the red beside a server" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A memory-limit fatal is one request asking for more than its allowance, which is different from the whole server running out of RAM. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "Allowed memory size of N bytes exhausted" means a single PHP request tried to use more than its memory_limit and PHP killed it — most often a heavy page, import, image job, or plugin doing unbounded work, sometimes simply a limit set too low for a legitimate task.</strong> Raising the limit without finding the script just moves the crash; identify the request first, then decide whether the code or the ceiling is wrong.
+</p>
+<p>
+  Note the byte count in the error: it tells you the limit that was actually in force, which is often not the one you edited.
+</p>
+<h2>1. Read the exact error and find the script</h2>
+<pre><code>sudo tail -50 /var/log/nginx/error.log
+sudo tail -50 /var/log/php8.2-fpm.log</code></pre>
+<p>
+  Adjust the PHP version in the log name to yours. The fatal names the file and line that asked for the memory. Note whether it is always the same script and action — an import, a report, a media resize — or scattered across pages, which suggests general growth rather than one bad job. Also check whether it correlates with a recent plugin, theme, or data change; unbounded queries often arrive with new content volume, not new code.
+</p>
+<h2>2. Confirm which memory_limit is really in force</h2>
+<pre><code>php -i | grep -E 'memory_limit|Loaded Configuration'</code></pre>
+<p>
+  That shows the command-line configuration, which may differ from the FPM pool serving the site. Check the pool file and any per-site overrides, and remember applications can set their own limit at runtime — a CMS constant may raise or cap it regardless of php.ini. Compare the byte count in the error with these values to learn which setting won. Our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning checklist</a> explains pool-level settings.
+</p>
+<h2>3. Do the arithmetic against total RAM</h2>
+<p>
+  memory_limit is per request, and several FPM workers can hit it at once. A 512M limit with ten workers on a 2 GB VPS is a promise the machine cannot keep; instead of a clean PHP fatal you get the kernel killing processes, which takes unrelated sites down too. Size the limit and the worker count together against real memory, leaving room for the database and the operating system. Our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap vs RAM guide</a> and the <a href="/articles/vps-oom-killer-checklist">OOM killer checklist</a> cover what happens when the total is oversubscribed.
+</p>
+<h2>4. Shrink the work before raising the ceiling</h2>
+<p>
+  For imports and exports, process in batches or chunks instead of loading everything into memory at once; for image jobs, check the dimensions of the source files, since a huge image expands far beyond its file size when decoded; for reports, paginate queries and stream output. If a single plugin or feature is the culprit, disabling it briefly and retesting the same action confirms the diagnosis. Raising the limit is reasonable for a known, bounded, occasional job — ideally only for that script or pool, not site-wide.
+</p>
+<h2>5. Verify and watch for the pattern returning</h2>
+<p>
+  Retest the exact action that failed and watch memory during it:
+</p>
+<pre><code>free -h
+ps aux --sort=-%mem | head</code></pre>
+<p>
+  Confirm the job completes with headroom rather than barely scraping under a raised ceiling. Then keep an eye on the error log for a few days; a limit that needs raising again next month usually means data growth meeting unbounded code, and the batching fix will be needed anyway. Our <a href="/articles/vps-memory-leak-diagnosis-checklist">memory leak diagnosis checklist</a> helps if usage climbs steadily between requests instead.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Failing script and action identified from the error log.</li>
+  <li>Effective memory_limit confirmed for the FPM pool, not just CLI.</li>
+  <li>Limit times worker count fits inside total RAM with headroom.</li>
+  <li>Heavy work batched or bounded before any ceiling is raised.</li>
+  <li>Same action retested; log watched for recurrence.</li>
+</ul>
+<p>
+  Treat the fatal as a measurement, not just an obstacle: it tells you exactly how much one request wanted. Decide whether that appetite is legitimate, then set the ceiling on purpose.
+</p>

@@ -586,6 +586,33 @@
       "status": "ready",
       "sha256": "058dd72f4edd75690c057604c0943e0561c87465ddeb0e591ac5d701b5b313a7",
       "image_sha256": "84b4b8f55ccfe141a16143f474ea8009d3e5690b762f2c3a2b26afd2188dc102"
+    },
+    {
+      "date": "2026-12-28",
+      "slug": "vps-ssh-permission-denied-publickey-checklist",
+      "gap": "vps-ssh-publickey-denied-diagnosis",
+      "target_query": "SSH permission denied publickey VPS fix",
+      "status": "ready",
+      "sha256": "11732d3b999749825a0f4942b8c6979d3c0952bd5e64d9ca270ac3b7ff00e081",
+      "image_sha256": "8dd94434c3724960732447cedc2fc1ebac59f7dc7a41b7b6ca94f1c1f2b00f37"
+    },
+    {
+      "date": "2026-12-29",
+      "slug": "vps-nginx-too-many-redirects-checklist",
+      "gap": "vps-nginx-redirect-loop-diagnosis",
+      "target_query": "nginx too many redirects ERR_TOO_MANY_REDIRECTS fix",
+      "status": "ready",
+      "sha256": "390c55ad4f0045f16e0fd8077562bab0fbe9803a9df16e676ad3449e4d43ea28",
+      "image_sha256": "b02e26c5cb42aaf5493c3e91a218c7409434f7379365f93357341f5397203927"
+    },
+    {
+      "date": "2026-12-30",
+      "slug": "vps-php-memory-limit-exhausted-checklist",
+      "gap": "vps-php-memory-limit-diagnosis",
+      "target_query": "PHP allowed memory size exhausted VPS fix",
+      "status": "ready",
+      "sha256": "82c61fa2b3a7c768b50a299ae17311d2c34472103f9be8de28ff3569514dd92f",
+      "image_sha256": "69d7156dee83fe01583967894043f6fcd2caa1b568251bcf31e99e7f8fe94610"
     }
   ]
 }

@@ -1,0 +1,56 @@
+title: VPS Nginx Too Many Redirects Checklist
+date: 2026-12-29
+description: A redirect loop means two rules keep sending the browser back and forth. Trace the chain with curl before changing any rule.
+gap: vps-nginx-redirect-loop-diagnosis
+
+<h1>VPS Nginx Too Many Redirects Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-nginx-too-many-redirects-checklist.png" alt="Two arrows chasing each other in a circle beside a server" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A redirect loop is two correct-looking rules disagreeing about the canonical URL. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "ERR_TOO_MANY_REDIRECTS" on a VPS site means the browser was bounced between two URLs until it gave up — most often an HTTP-to-HTTPS rule fighting a proxy or application that thinks the request is still HTTP, or a www/non-www rule fighting the application's own canonical redirect.</strong> The server is up; two layers disagree about the one true address. Trace the chain first, then remove the disagreement at one layer only.
+</p>
+<p>
+  Browsers hide the chain, but curl shows every hop. Start there instead of toggling settings.
+</p>
+<h2>1. Trace the redirect chain with curl</h2>
+<pre><code>curl -sI http://example.com/ | grep -iE 'HTTP/|location'
+curl -sI https://example.com/ | grep -iE 'HTTP/|location'
+curl -sI https://www.example.com/ | grep -iE 'HTTP/|location'</code></pre>
+<p>
+  Substitute your domain. Note each Location value: a loop between http and https points at scheme detection; a loop between www and the bare domain points at canonical-host rules in two places. Also test a real inner page, not just the homepage, since some applications only redirect certain paths. If curl succeeds but the browser loops, clear cookies for the site — a stale cookie can make an application redirect a logged-in user in circles that anonymous requests never see.
+</p>
+<h2>2. Check the scheme the application thinks it sees</h2>
+<p>
+  The classic loop: Nginx or a CDN terminates HTTPS and passes plain HTTP to the application, the application sees HTTP and redirects to HTTPS, and the browser returns to the same place forever. The fix is to tell the application the original scheme. Behind Nginx, pass the header and make sure the application trusts it:
+</p>
+<pre><code>proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header Host $host;</code></pre>
+<p>
+  Many frameworks only honour X-Forwarded-Proto from proxies they are configured to trust, so check that setting too. If a CDN sits in front with its own "flexible" TLS mode, the origin may receive HTTP while the visitor uses HTTPS; either use full TLS to the origin or make the application aware. Our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security checklist</a> covers these headers in context.
+</p>
+<h2>3. Make only one layer own each redirect</h2>
+<p>
+  Decide who canonicalises: Nginx or the application, not both. Search the active configuration for return and rewrite rules:
+</p>
+<pre><code>sudo nginx -T | grep -nE 'return 30|rewrite|server_name'</code></pre>
+<p>
+  A common tangle is a server block redirecting www to bare while the CMS site URL is set to www, so each side undoes the other. Align the application's configured site URL with the host Nginx keeps, and delete the losing rule. The same applies to trailing-slash rules: if Nginx adds a slash and the application removes it, one of them has to stop.
+</p>
+<h2>4. Verify certificates are not part of the loop</h2>
+<p>
+  A redirect to HTTPS only works if the HTTPS server block actually serves this hostname with a valid certificate. If the 443 block is missing or matches a different name, requests can fall into a default block that redirects again. Confirm the certificate covers both the bare domain and www if both are in use, and that renewal is healthy; our <a href="/articles/vps-letsencrypt-ssl-renewal-checklist">Let's Encrypt renewal checklist</a> covers the checks. Test with curl -v to see which certificate is presented.
+</p>
+<h2>5. Retest the whole matrix</h2>
+<p>
+  After one change at a time, retest all four combinations — http and https, www and bare — plus an inner page and a logged-in session if the site has one. Each should land on the canonical URL in at most one redirect. Watch the Nginx access log while testing so you can see the status codes your own requests produce. If redirects are fixed but pages then fail with a gateway error, that is a different layer; our <a href="/articles/vps-http-502-bad-gateway-checklist">502 bad gateway checklist</a> is the next stop.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Redirect chain traced with curl for all host and scheme combinations.</li>
+  <li>Application sees the real scheme via trusted forwarded headers.</li>
+  <li>Only one layer owns www, scheme, and trailing-slash redirects.</li>
+  <li>Certificate covers every hostname that redirects to HTTPS.</li>
+  <li>Full matrix retested; at most one redirect to the canonical URL.</li>
+</ul>
+<p>
+  A redirect loop is an argument between layers. Let one layer win each decision and the browser stops going in circles.
+</p>
