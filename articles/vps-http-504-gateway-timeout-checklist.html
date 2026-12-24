@@ -1,0 +1,73 @@
+title: VPS HTTP 504 Gateway Timeout Checklist
+date: 2026-12-24
+description: A 504 means your proxy waited on the application and gave up. Find why the upstream is slow before raising any timeout.
+gap: vps-http-504-diagnosis
+
+<h1>VPS HTTP 504 Gateway Timeout Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-http-504-gateway-timeout-checklist.png" alt="An hourglass between a web server and a slow application" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A 504 is a waiting problem, not a refusal: the proxy reached the application, but the answer did not come back in time. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: an HTTP 504 Gateway Timeout on your VPS means the reverse proxy — usually Nginx — connected to your application or PHP-FPM upstream and waited the full timeout without getting a complete response, so the fix is to find why the upstream is slow or stuck, not to raise the timeout first, because a longer timeout on a genuinely stuck application only makes visitors wait longer for the same failure while tying up proxy connections.</strong> A 504 differs from a 502, where the upstream refuses or closes the connection; with a 504 the upstream accepted the work and then did not finish it in time.
+</p>
+<p>
+  The usual causes are a slow database query, an exhausted PHP-FPM worker pool, a deadlock, an external API call with no timeout of its own, or a server simply out of CPU or memory. The checklist below works from the proxy log inward.
+</p>
+
+<h2>1. Read the proxy error log first</h2>
+<p>
+  Nginx records exactly which upstream timed out and after how long:
+</p>
+<pre><code>sudo tail -50 /var/log/nginx/error.log
+grep -i 'timed out' /var/log/nginx/error.log | tail -20</code></pre>
+<p>
+  Look for "upstream timed out (110: Connection timed out) while reading response header from upstream", and note the request path and the upstream address. If only one URL pattern times out, the problem is probably that endpoint — a report, an export, a search. If everything times out, the upstream as a whole is saturated or hung. Note the timestamp pattern too: timeouts that start at a specific minute often line up with a cron job, a backup, or a traffic spike.
+</p>
+
+<h2>2. Test the upstream directly</h2>
+<p>
+  Bypass the proxy and time the application itself, on its local address:
+</p>
+<pre><code>time curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' http://127.0.0.1:8080/
+ss -tnp | grep -E '8080|9000' | head -20</code></pre>
+<p>
+  Substitute your application's port, or use the PHP-FPM status page if the upstream is FPM. If the direct request is also slow, the proxy is innocent and the application needs the attention. If the direct request is fast while proxied requests time out, compare the proxy's upstream address with where the application actually listens — a stale upstream pointing at an old port or a container that moved can produce exactly this picture. Many open connections in a waiting state point at a saturated worker pool rather than a single slow request.
+</p>
+
+<h2>3. Check whether the server is simply out of resources</h2>
+<p>
+  A starved VPS makes every upstream slow at once:
+</p>
+<pre><code>uptime
+free -h
+ps aux --sort=-%cpu | head -10</code></pre>
+<p>
+  Load average far above your core count, memory exhausted with swap in heavy use, or one process pinning every core will all stretch response times past the proxy timeout. Our <a href="/articles/vps-load-average-diagnosis-checklist">load average diagnosis checklist</a> helps separate CPU saturation from I/O wait. If PHP-FPM is the upstream, check its pool: when every child worker is busy, new requests queue until the proxy gives up, and the FPM log will say the pool reached its maximum — our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning checklist</a> covers sizing the pool against available memory rather than guesswork.
+</p>
+
+<h2>4. Hunt the slow dependency</h2>
+<p>
+  Most 504s trace back to something the application waits on: a database query without an index, a lock held by another transaction, or a third-party API with no client-side timeout. Check the application's own logs for the same timestamps, and look at what the database was doing during the window. A single slow query repeated by many visitors can occupy every worker, so the fix may be one index or one cached result. Any outbound call your application makes should have its own timeout shorter than the proxy's, so a dead dependency fails fast and visibly instead of consuming workers until the gateway gives up. For contrast, if the upstream is refusing connections outright rather than timing out, that is the 502 case covered in our <a href="/articles/vps-http-502-bad-gateway-checklist">502 bad gateway checklist</a>.
+</p>
+
+<h2>5. Adjust timeouts last, and on purpose</h2>
+<p>
+  Once the upstream is healthy, a timeout change can still be legitimate: a genuinely long-running report or import may need a longer window on that specific location, not site-wide:
+</p>
+<pre><code>location /reports/ {
+    proxy_read_timeout 300s;
+}</code></pre>
+<p>
+  Scope the increase to the paths that need it, and consider moving long work to a background job with a status page instead of holding an HTTP request open. Whatever you set, keep the layers consistent: the application's own limits, PHP's execution time, and the proxy timeout should agree on which one fires first, so failures produce a clear log entry instead of a silent gateway error. Then watch the error log for a day to confirm the timeouts actually stopped.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Proxy error log read: which upstream, which paths, since when.</li>
+  <li>Upstream timed directly, bypassing the proxy.</li>
+  <li>Load, memory, and worker-pool saturation ruled in or out.</li>
+  <li>Slow query, lock, or unbounded external call identified and fixed.</li>
+  <li>Timeout raised only where justified, scoped to specific paths.</li>
+  <li>Error log watched afterwards to confirm 504s stopped.</li>
+</ul>
+<p>
+  A 504 is your proxy reporting that the application could not finish in time. Believe it, find the wait, and the gateway error takes care of itself.
+</p>
