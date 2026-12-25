@@ -1,0 +1,74 @@
+title: VPS HTTP 403 Forbidden Checklist
+date: 2026-12-25
+description: A 403 means the server understood the request and refused it. Check permissions, index files, and access rules before changing anything else.
+gap: vps-http-403-diagnosis
+
+<h1>VPS HTTP 403 Forbidden Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-http-403-forbidden-checklist.png" alt="A blocked doorway in front of a web server" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A 403 is a refusal, not a crash: the server is up and answering, but something in its rules or file permissions says no. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: an HTTP 403 Forbidden on your VPS means the web server received the request, understood it, and refused to serve the file — most often because of file or directory permissions, a missing index file with directory listing disabled, or an explicit access rule in the server configuration.</strong> Unlike a 502 or 504, nothing is down; the server is deliberately saying no, so the fix is to find which rule or permission is refusing, not to restart services.
+</p>
+<p>
+  The fastest path is to read the error log, which usually names the exact file and reason, then check permissions along the whole path and any deny rules that might match the request.
+</p>
+
+<h2>1. Read the error log first</h2>
+<p>
+  Nginx and Apache both record the refused path and the reason:
+</p>
+<pre><code>sudo tail -50 /var/log/nginx/error.log
+sudo tail -50 /var/log/apache2/error.log</code></pre>
+<p>
+  Phrases to look for: "permission denied" points at filesystem permissions or a security module; "directory index of ... is forbidden" means the folder has no index file and listing is off; "access forbidden by rule" means a deny or allow directive matched. Note whether only one path fails or the whole site returns 403 — one path suggests that folder or file, everything suggests a site-wide rule, a wrong document root, or permissions on a parent directory.
+</p>
+
+<h2>2. Check permissions on every directory in the path</h2>
+<p>
+  The web server user needs execute permission on each directory from the root down to the file, and read permission on the file itself:
+</p>
+<pre><code>namei -l /var/www/example.com/public/index.html
+ls -la /var/www/example.com/public/</code></pre>
+<p>
+  Substitute your real document root. A common trap after deploying as root or uploading over SFTP is a home directory or project folder with mode 700, which blocks the server user (often www-data or nginx) even though the files inside look readable. Fix ownership and modes deliberately — directories typically 755, files 644, owned by the account that deploys them — rather than opening everything to 777, which trades a 403 for a security hole. Our <a href="/articles/vps-file-permissions-checklist">file permissions checklist</a> covers a safe baseline.
+</p>
+
+<h2>3. Confirm an index file exists where you expect</h2>
+<p>
+  Requesting a directory URL makes the server look for its configured index files, usually index.html or index.php. If none exists and autoindex is off, the correct response is 403. Check what is actually in the folder and what the server block expects:
+</p>
+<pre><code>ls /var/www/example.com/public/
+sudo nginx -T | grep -E 'root|index|server_name'</code></pre>
+<p>
+  A frequent cause after a migration is the document root pointing one level too high or too low, so the server looks for the index in a folder that only contains subdirectories. Compare the root in the active server block with the folder your deployment actually writes to. If you use PHP, also confirm index.php is in the index list and the PHP handler is configured; our <a href="/articles/vps-php-fpm-tuning-checklist">PHP-FPM tuning checklist</a> covers the pool side.
+</p>
+
+<h2>4. Look for access rules that match the request</h2>
+<p>
+  Deny rules, IP allowlists, and location blocks can all produce a deliberate 403:
+</p>
+<pre><code>sudo nginx -T | grep -nE 'deny|allow|satisfy|auth_basic'</code></pre>
+<p>
+  Check whether an admin location restricted to an old office IP now refuses you, whether a rule meant for a backup folder matches more broadly than intended, and whether a web application firewall or fail2ban-style tool has started blocking your address after repeated failed logins. Test from the server itself with curl to 127.0.0.1 and the right Host header: if local requests succeed while remote ones fail, the rule is matching on source address rather than on the file. Our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">Nginx reverse proxy security checklist</a> shows how to scope such rules tightly.
+</p>
+
+<h2>5. Retest and watch the log</h2>
+<p>
+  After each change, reload the server configuration and request the exact URL that failed:
+</p>
+<pre><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx
+curl -I https://example.com/</code></pre>
+<p>
+  Change one thing at a time so you know which fix mattered, and keep an eye on the error log for the next hour. If the 403 turns into a 502 once permissions are fixed, that is progress: the request now reaches the application, which is a different problem covered in our <a href="/articles/vps-http-502-bad-gateway-checklist">502 bad gateway checklist</a>.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Error log read: exact path and refusal reason identified.</li>
+  <li>Execute permission confirmed on every directory in the path.</li>
+  <li>Document root and index file verified against the deployment.</li>
+  <li>Deny, allowlist, and firewall rules checked for over-broad matches.</li>
+  <li>Local and remote requests both retested after the fix.</li>
+</ul>
+<p>
+  A 403 is the server protecting something — sometimes on purpose, sometimes by accident. Find the rule that is speaking before you silence it.
+</p>
