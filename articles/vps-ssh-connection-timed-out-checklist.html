@@ -1,0 +1,65 @@
+title: VPS SSH Connection Timed Out Checklist
+date: 2026-12-26
+description: SSH timing out usually means packets are being dropped before they reach sshd. Work from the network inward instead of reinstalling anything.
+gap: vps-ssh-connection-timeout-diagnosis
+
+<h1>VPS SSH Connection Timed Out Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-ssh-connection-timed-out-checklist.png" alt="A terminal window waiting beside a clock and a server" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A timeout is silence, not refusal: nothing answered, which usually points at a firewall, a wrong address, or a dead network path. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: an SSH connection that times out — as opposed to "connection refused" — usually means your packets never reached sshd or the replies never came back, so check the address and port, the VPS provider's firewall, the server's own firewall, and whether the machine is actually running before touching SSH configuration.</strong> A refusal is the server actively saying no; a timeout is silence, and silence almost always lives in the network path or a dropping firewall rule.
+</p>
+<p>
+  Work from the outside in: confirm what you are connecting to, test reachability, then use the provider console if you need eyes inside the machine.
+</p>
+
+<h2>1. Confirm the address, port, and that the VPS is on</h2>
+<p>
+  Rule out the simple causes first. Providers occasionally renumber addresses after a rebuild or migration, and a custom SSH port is easy to forget on a new laptop:
+</p>
+<pre><code>ssh -v -p 22 user@203.0.113.10</code></pre>
+<p>
+  Substitute your server's real address, port, and username; the address above is from the documentation range. The verbose output shows whether the connection attempt itself hangs (network or firewall) or connects and then fails later (authentication or host keys). Check the provider control panel to confirm the instance is powered on and note the exact public IP it lists — connecting to a stale address is the most common timeout of all.
+</p>
+
+<h2>2. Test whether anything answers on the port</h2>
+<p>
+  A quick probe separates "host unreachable" from "port filtered":
+</p>
+<pre><code>ping -c 3 203.0.113.10
+nc -vz -w 5 203.0.113.10 22</code></pre>
+<p>
+  If ping replies but the port probe times out, the machine is up and something is dropping traffic to that port — a firewall. If nothing replies at all, the instance may be stopped, its network interface down, or ICMP and everything else filtered. Try from a different network, such as a phone hotspot, to rule out your own office or home connection blocking outbound SSH; some networks restrict it. Our <a href="/articles/vps-service-port-unreachable-checklist">service port unreachable checklist</a> generalises this test to any service.
+</p>
+
+<h2>3. Check the provider firewall before the server firewall</h2>
+<p>
+  Many providers have a cloud firewall or security group in front of the VPS that is separate from anything on the machine. If you recently tightened it, changed your home IP address, or rebuilt the instance into a different group, SSH may be dropped before it ever reaches the server. In the provider panel, confirm there is an inbound rule allowing TCP to your SSH port, ideally restricted to your current public IP rather than the whole internet. Remember that a dynamic home IP changes: an allowlist entry that worked last month can silently stop matching. Our <a href="/articles/vps-firewall-first-steps">firewall first steps</a> guide covers layering provider and host rules sensibly.
+</p>
+
+<h2>4. Get in through the console and check sshd</h2>
+<p>
+  If the network path looks open, use the provider's web console or rescue mode to look inside:
+</p>
+<pre><code>systemctl status ssh
+ss -tlnp | grep -E ':22|:2222'
+sudo ufw status</code></pre>
+<p>
+  Confirm sshd is running and listening on the port you are connecting to — a configuration change that moved the port, or a service that failed after an update, produces exactly this symptom if the firewall drops rather than rejects. Check the host firewall rules and any fail2ban jail that may have banned your address after failed attempts; a ban usually drops packets, which looks like a timeout from outside. Our <a href="/articles/vps-fail2ban-ssh-brute-force-checklist">Fail2ban SSH checklist</a> explains how to check and lift a ban safely.
+</p>
+
+<h2>5. Prevent the next lockout</h2>
+<p>
+  Once you are back in, make the next incident shorter. Keep a second way in: provider console access tested, a second user with key access, or a narrow allowlist you can update from the panel. When changing SSH ports or firewall rules, keep the existing session open and test a fresh connection in a new terminal before closing the old one — most SSH lockouts are self-inflicted during hardening. Our <a href="/articles/vps-ssh-lockout-recovery">SSH lockout recovery</a> guide covers the rescue paths in more depth, and the <a href="/articles/vps-ssh-config-hardening-checklist">SSH config hardening checklist</a> shows how to tighten settings without locking the door behind you.
+</p>
+
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Address, port, and instance power state confirmed in the panel.</li>
+  <li>Reachability tested from a second network.</li>
+  <li>Provider firewall allowlist checked against your current IP.</li>
+  <li>sshd listening port and host firewall verified via console.</li>
+  <li>Fail2ban bans ruled out; a tested second way in kept.</li>
+</ul>
+<p>
+  Treat a timeout as a routing and filtering question first. The SSH daemon is usually fine; something between you and it is staying silent.
+</p>
