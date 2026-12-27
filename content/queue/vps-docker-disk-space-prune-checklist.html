@@ -1,0 +1,48 @@
+title: VPS Docker Disk Space Prune Checklist
+date: 2027-01-02
+description: Docker quietly accumulates images, build cache, and stopped containers. Measure first, prune in the right order, and protect volumes.
+gap: vps-docker-disk-prune-diagnosis
+
+<h1>VPS Docker Disk Space Prune Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-docker-disk-space-prune-checklist.png" alt="Stacked containers being sorted on a server" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Old images and build cache are usually the bulk; volumes hold your data and deserve separate treatment. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: when Docker fills a VPS disk, the space is usually old images, build cache, and stopped containers piling up under /var/lib/docker — not your running application.</strong> Measure with docker system df first, then prune in order from safest to broadest, and treat volumes as data, not clutter, because deleting the wrong one is the only step here that cannot be undone.
+</p>
+<p>
+  A full disk also breaks things beyond Docker: databases refuse writes, logs stop, and SSH logins can fail. Freeing space is urgent, but two minutes of measurement keeps the cleanup from becoming data loss.
+</p>
+<h2>1. Measure before deleting anything</h2>
+<pre><code>df -h
+docker system df
+docker system df -v</code></pre>
+<p>
+  The first command confirms the disk is actually full and which filesystem it is; the second breaks Docker usage into images, containers, local volumes, and build cache, with a reclaimable column. The verbose form lists individual items so you can see whether one forgotten image or a mountain of cache is responsible. If the numbers do not add up to the missing space, the culprit may be container logs or something outside Docker entirely — our <a href="/articles/vps-docker-log-disk-usage">Docker log disk usage guide</a> and <a href="/articles/vps-disk-space-cleanup-checklist">disk space cleanup checklist</a> cover those cases.
+</p>
+<h2>2. Prune in the safe order</h2>
+<pre><code>docker container prune
+docker image prune
+docker builder prune</code></pre>
+<p>
+  Container prune removes stopped containers, image prune removes dangling images not referenced by any container, and builder prune clears build cache. Each asks for confirmation and reports how much it reclaimed. Adding -a to image prune also removes tagged images that no container uses, which frees much more but means the next deploy re-downloads them — acceptable on a small VPS, worth a thought if bandwidth is metered. Our <a href="/articles/vps-bandwidth-overage-monitoring">bandwidth overage monitoring guide</a> helps if re-pulls become a cost issue.
+</p>
+<h2>3. Treat volumes as data</h2>
+<pre><code>docker volume ls
+docker volume prune</code></pre>
+<p>
+  Volumes often hold databases and uploads. Volume prune deletes volumes not referenced by any container — which includes the data of a stack you merely stopped or removed by accident. List volumes first, identify what each belongs to, and back up anything you cannot recreate before pruning. Never add --volumes to a system prune on a production box without reading the list it is about to delete. If a volume matters, snapshot or copy it first; our <a href="/articles/vps-backup-offsite-rotation-checklist">offsite backup rotation checklist</a> covers keeping that copy somewhere safer than the same disk.
+</p>
+<h2>4. Stop it refilling</h2>
+<p>
+  Schedule a modest regular prune for dangling images and build cache rather than waiting for the disk to fill again, and cap build cache size if you build on the server. Tag images with versions instead of endlessly overwriting latest, so old ones are identifiable, and remove previous release images as part of deployment. Finally, alert on disk usage well before 100 percent — a warning at 80 percent turns an outage into a chore. Our <a href="/articles/vps-uptime-monitoring-alerts-checklist">uptime monitoring and alerts checklist</a> covers setting that threshold.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>docker system df measured before any deletion.</li>
+  <li>Stopped containers, dangling images, cache pruned first.</li>
+  <li>Volumes identified and backed up before any volume prune.</li>
+  <li>Disk headroom confirmed with df -h afterwards.</li>
+  <li>Regular prune and a disk-usage alert in place.</li>
+</ul>
+<p>
+  Docker's disk growth is housekeeping debt. Pay it down in the safe order, guard the volumes, and it stops being an emergency.
+</p>

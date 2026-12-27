@@ -1,0 +1,44 @@
+title: VPS HTTPS Mixed Content Warning Checklist
+date: 2027-01-01
+description: Mixed content means an HTTPS page loads HTTP assets. Find the insecure URLs, fix them at the source, and verify in the browser console.
+gap: vps-https-mixed-content-diagnosis
+
+<h1>VPS HTTPS Mixed Content Warning Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-https-mixed-content-checklist.png" alt="A padlock with one loose chain link" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>One HTTP asset on an HTTPS page is enough to break the padlock and, for scripts, to be blocked outright. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: mixed content means a page served over HTTPS tries to load some resource — a script, stylesheet, image, font, or iframe — over plain HTTP, and the browser blocks or warns about the insecure part.</strong> The fix is almost never a server toggle; it is finding the hard-coded http:// URLs in your pages, templates, database, or theme settings and changing them to https:// or protocol-relative paths, then confirming the padlock is clean.
+</p>
+<p>
+  Browsers treat active content such as scripts and stylesheets strictly and block it, which can break layout or features silently, while passive content such as images may only warn. Either way the page is not fully secure until every subresource is.
+</p>
+<h2>1. List the insecure requests</h2>
+<p>
+  Open the page in a browser, open the developer console, and read the mixed-content messages: each names the exact URL that was blocked or flagged. Work through the whole site, not just the homepage — old posts, landing pages, and checkout or login pages often carry their own legacy assets. A quick sweep from the server can find candidates in files and content exports:
+</p>
+<pre><code>grep -RIn "http://" /var/www/html --include="*.html" --include="*.php" | head -50</code></pre>
+<p>
+  Adjust the path to your web root. Expect some harmless matches, such as links to other sites in text, which are fine; you are hunting for resources your own pages load — src and href attributes for scripts, styles, images, and frames. Our <a href="/articles/vps-letsencrypt-ssl-renewal-checklist">Let's Encrypt renewal checklist</a> covers the separate problem of the certificate itself expiring.
+</p>
+<h2>2. Fix URLs at the source, not with rewrites</h2>
+<p>
+  Change stored absolute URLs to https:// wherever they live: site URL settings in your CMS, theme and plugin options, widget content, and hard-coded template paths. Prefer relative URLs for your own assets so they inherit the page scheme automatically. Database-wide search-and-replace tools exist for CMS content, but take a backup first and run a dry run, because a blind replace can corrupt serialized data. Our <a href="/articles/vps-mysql-backup-restore-checklist">MySQL backup and restore checklist</a> shows how to make that backup restorable, not just present.
+</p>
+<h2>3. Check the usual hiding places</h2>
+<p>
+  Favicons, social-share image tags, canonical URLs, sitemap entries, and RSS feeds frequently still carry the old http:// address long after the visible page is fixed. So do assets loaded from a subdomain or a separate static host that never got its own certificate. If a third-party embed is only available over HTTP, replace it with an HTTPS version or drop it — proxying it through your server to disguise the scheme still leaves the upstream connection insecure. Behind a reverse proxy, also confirm the application knows the original request was HTTPS, or it may keep generating http:// links; our <a href="/articles/vps-nginx-reverse-proxy-security-checklist">nginx reverse proxy security checklist</a> covers the forwarded headers involved.
+</p>
+<h2>4. Verify like a visitor</h2>
+<p>
+  Reload representative pages with the console open and confirm zero mixed-content messages and a clean padlock. Then consider adding an upgrade-insecure-requests directive in your Content-Security-Policy as a safety net: it tells browsers to rewrite http:// subresource requests to https:// automatically. Treat it as a net, not the fix, because it cannot help assets whose HTTPS version does not exist, and it can mask URLs you still ought to correct. Finish by checking that HTTP addresses redirect to HTTPS, so old links land on the secure version.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Console messages collected for key pages, not just the homepage.</li>
+  <li>Hard-coded http:// asset URLs fixed at the source.</li>
+  <li>Meta tags, sitemap, feeds, and subdomains checked.</li>
+  <li>Backup taken before any database-wide replace.</li>
+  <li>Padlock clean with zero console warnings on retest.</li>
+</ul>
+<p>
+  Mixed content is a leftover from the HTTP era hiding in individual URLs. Hunt them down one by one and the warning stays gone.
+</p>

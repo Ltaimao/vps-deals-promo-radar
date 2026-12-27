@@ -1,0 +1,43 @@
+title: VPS SSH Host Key Verification Failed Checklist
+date: 2026-12-31
+description: Host key verification failed means the server key changed. Confirm the rebuild was yours before removing the old known_hosts entry.
+gap: vps-ssh-host-key-changed-diagnosis
+
+<h1>VPS SSH Host Key Verification Failed Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-ssh-host-key-verification-failed-checklist.png" alt="A changed fingerprint beside a server door" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>The warning means the key the server presented differs from the one your client stored earlier. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "Host key verification failed" means the SSH host key your VPS presented does not match the one stored in your local known_hosts file — most often because you rebuilt, reimaged, or replaced the server, but the same warning is also what a man-in-the-middle attack would look like.</strong> Do not delete the old entry on reflex; first confirm through a channel you trust, such as the provider console, that the new fingerprint is really your server's.
+</p>
+<p>
+  The error message names the line in known_hosts that conflicts. That line is evidence, not clutter — read it before removing anything.
+</p>
+<h2>1. Read the warning and note what changed</h2>
+<pre><code>ssh user@203.0.113.10</code></pre>
+<p>
+  Substitute your real username and address; the address above is from the documentation range. The warning shows the fingerprint of the key now being offered and the line number of the stored key. Ask the obvious questions first: did you rebuild or reinstall this VPS, restore it from an image, or move the hostname to a new machine? Did the provider migrate the instance? If none of those happened and you cannot explain the change, stop and investigate through the provider panel before connecting — that is exactly the situation the warning exists for. Our <a href="/articles/vps-ssh-connection-timed-out-checklist">SSH connection timed out checklist</a> covers the different case where the server does not answer at all.
+</p>
+<h2>2. Verify the new fingerprint out of band</h2>
+<pre><code>sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre>
+<p>
+  Run that on the server itself, through the provider's web console or serial console, and compare the fingerprint character for character with the one in the warning. Many providers also display the host key fingerprint in their control panel after a rebuild. Only when the fingerprints match through a channel that does not depend on the SSH connection itself is it safe to update your local record. If they differ, do not connect and do not type any password — contact the provider.
+</p>
+<h2>3. Remove only the stale entry</h2>
+<pre><code>ssh-keygen -R 203.0.113.10</code></pre>
+<p>
+  Use your server's real address or hostname, whichever you connect to; if you use both, each may have its own entry and both may need updating. ssh-keygen -R removes just that host's lines and leaves a backup of the file. Avoid deleting the whole known_hosts file, which throws away the protection for every other server you use. On the next connection, SSH shows the new fingerprint and asks whether to continue — compare it once more with the verified value before answering yes. Our <a href="/articles/vps-ssh-key-rotation">SSH key rotation guide</a> explains the difference between host keys and the login keys you authenticate with.
+</p>
+<h2>4. Reduce repeat warnings after rebuilds</h2>
+<p>
+  If you rebuild test servers often, give each rebuild a distinct hostname or use a dedicated known_hosts file for throwaway machines, so a changed key stays meaningful for the servers that matter. What you should not do is disable strict host key checking globally: that silences the warning everywhere, including the one time it is real. A per-host exception for a disposable lab box is a deliberate trade-off; a blanket setting is just removing the alarm. Our <a href="/articles/vps-ssh-config-hardening-checklist">SSH config hardening checklist</a> shows how to scope settings per host.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Reason for the key change identified, or treated as suspicious.</li>
+  <li>New fingerprint verified via provider console or panel.</li>
+  <li>Only the stale known_hosts entry removed, backup kept.</li>
+  <li>New fingerprint compared again at the accept prompt.</li>
+  <li>Strict host key checking still enabled for real servers.</li>
+</ul>
+<p>
+  The warning takes ten seconds to handle properly and is the one SSH message designed to stop you. Let it do its job, verify, then update the record.
+</p>
