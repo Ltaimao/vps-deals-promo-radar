@@ -1,0 +1,58 @@
+title: VPS SSH Permission Denied (Publickey) Checklist
+date: 2026-12-28
+description: Permission denied (publickey) means sshd rejected your key, not the network. Check which key was offered, then permissions on both ends.
+gap: vps-ssh-publickey-denied-diagnosis
+
+<h1>VPS SSH Permission Denied (Publickey) Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-ssh-permission-denied-publickey-checklist.png" alt="A key that does not fit a server lock" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A publickey refusal happens after connecting: the server answered, but the key you offered was not accepted. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: "Permission denied (publickey)" means your SSH client reached sshd and the server rejected the key it offered — most often because the wrong key was offered, the public key is not in the target user's authorized_keys, or permissions on the home directory, .ssh folder, or authorized_keys file are too open for sshd to trust them.</strong> It is not a network problem, so do not change firewall rules; work through the key, the user, and the file permissions in that order.
+</p>
+<p>
+  The verbose client log and the server auth log together name the exact reason. Read both before changing anything.
+</p>
+<h2>1. See which key your client actually offered</h2>
+<pre><code>ssh -v -i ~/.ssh/id_ed25519 user@203.0.113.10</code></pre>
+<p>
+  Substitute your real username, key path, and server address; the address above is from the documentation range. Look for "Offering public key" lines and whether the server replies "Server accepts key". If no key is offered, your client is not finding one — check the -i path, your ~/.ssh/config IdentityFile entry, and whether an agent is holding a different set of keys. If several keys are offered and all refused, the matching public key is probably not installed for that user on the server. Our <a href="/articles/vps-ssh-key-rotation">SSH key rotation guide</a> shows how keys are normally installed and replaced.
+</p>
+<h2>2. Confirm the right user and the right authorized_keys</h2>
+<p>
+  Keys are per user: a key installed for root does not log you in as a deploy user, and many cloud images disable direct root login entirely. Using the provider console or an existing session, check the file for the exact account you are connecting to:
+</p>
+<pre><code>ls -la ~/.ssh/
+cat ~/.ssh/authorized_keys</code></pre>
+<p>
+  Compare the key material with your local public key (the .pub file, never the private key). A truncated paste, a line wrapped across two lines, or an old key from a previous laptop are all common. Each key must be one complete line. If you recently rebuilt the VPS, the authorized_keys from the old instance did not come with you unless you restored it.
+</p>
+<h2>3. Fix permissions sshd insists on</h2>
+<p>
+  With the default StrictModes setting, sshd ignores authorized_keys if the home directory, .ssh, or the file itself is writable by group or others, or owned by the wrong user:
+</p>
+<pre><code>chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+chown -R "$USER":"$USER" ~/.ssh</code></pre>
+<p>
+  Also check the home directory itself is not group-writable. On the client side, a private key with open permissions is refused with a "bad permissions" warning before it is even offered, so chmod 600 the private key there too. Our <a href="/articles/vps-file-permissions-checklist">file permissions checklist</a> covers the safe baseline for both ends.
+</p>
+<h2>4. Read the server auth log for the named reason</h2>
+<pre><code>sudo tail -50 /var/log/auth.log
+sudo journalctl -u ssh -n 50 --no-pager</code></pre>
+<p>
+  Use whichever your distribution provides. Messages such as "Authentication refused: bad ownership or modes", "Failed publickey", or a note that the user is not allowed because of AllowUsers or a Match block each point at a different fix. Check sshd_config for AllowUsers, DenyUsers, and PermitRootLogin if the account itself seems excluded, and test any change with sshd -t before reloading. Our <a href="/articles/vps-ssh-config-hardening-checklist">SSH config hardening checklist</a> shows how to edit these safely while keeping a session open.
+</p>
+<h2>5. Keep a second way in while you fix it</h2>
+<p>
+  Do not close your last working session or the provider console until a fresh login in a new terminal succeeds with the key you intend to keep. If you are already locked out, the console is the way back; our <a href="/articles/vps-ssh-lockout-recovery">SSH lockout recovery guide</a> walks through it. Once in, test from a second network as well, so you know the fix was the key and not something local.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Verbose log checked: the intended key is the one offered.</li>
+  <li>Public key present, complete, in the right user's authorized_keys.</li>
+  <li>.ssh at 700, authorized_keys and private key at 600, ownership correct.</li>
+  <li>Server auth log read; AllowUsers and root-login rules ruled out.</li>
+  <li>Fresh login verified in a new terminal before closing the console.</li>
+</ul>
+<p>
+  A publickey refusal is sshd being picky on purpose. Match the key, the user, and the permissions, and it stops refusing.
+</p>
