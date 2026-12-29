@@ -1,11 +1,7 @@
 name: daily-reviewed-article
 
 on:
-  schedule:
-    # 00:00 UTC = 08:00 Asia/Shanghai. GitHub may queue scheduled runs.
-    - cron: '0 0 * * *'
-    # Recover a delayed/dropped primary trigger or failed deployment, before midnight Shanghai.
-    - cron: '17 0-15 * * *'
+  # lee 2026-12-29: publish every 3 days via Muse cron dispatch (next 2027-01-01); no daily schedule.
   workflow_dispatch:
     inputs:
       mode:
