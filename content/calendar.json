@@ -633,13 +633,40 @@
       "image_sha256": "7e9763dff1efca9326af2f066a04951eaf190883c88d4eaf11a9baac0a175a0a"
     },
     {
-      "date": "2027-01-02",
+      "date": "2027-01-04",
       "slug": "vps-docker-disk-space-prune-checklist",
       "gap": "vps-docker-disk-prune-diagnosis",
       "target_query": "Docker disk space full prune images VPS",
       "status": "ready",
-      "sha256": "3ba8ba661fe03f36c71cc71115d55d2a9112fec00c6410d9d110d2059174ff35",
+      "sha256": "4c2b0d976a5dbd2adfed4b3fa2ddfb48c60bc973db96db985048158c3d7d99f3",
       "image_sha256": "676ae1e9c3351df656262f1ad4a7b74a288e20b55ab5546491ba64908736b140"
+    },
+    {
+      "date": "2027-01-07",
+      "slug": "vps-http-500-internal-server-error-checklist",
+      "gap": "vps-http-500-diagnosis",
+      "target_query": "500 internal server error VPS fix nginx PHP",
+      "status": "ready",
+      "sha256": "af6f3d05c5e43b0814ab8ac6f163cbcba86aa23f8df3adf08cf253bc1544cfd1",
+      "image_sha256": "16fc697e4722483dcfe9abeb504fa025b4f2509826bd19d8fe09ad30e0aedbe3"
+    },
+    {
+      "date": "2027-01-10",
+      "slug": "vps-mysql-slow-query-checklist",
+      "gap": "vps-mysql-slow-query-diagnosis",
+      "target_query": "MySQL slow query log VPS find slow queries",
+      "status": "ready",
+      "sha256": "7cfe0be9817e0351fafd0c92127750560e9249c86fe1f29ae40f061bcc792412",
+      "image_sha256": "169dec9acfffe887c31e88b275d7ee769cf49df4fb275f47e94780f2ad5f114c"
+    },
+    {
+      "date": "2027-01-13",
+      "slug": "vps-docker-compose-healthcheck-checklist",
+      "gap": "vps-docker-compose-healthcheck-setup",
+      "target_query": "docker compose healthcheck depends_on condition service_healthy",
+      "status": "ready",
+      "sha256": "5242d4ff5eac36123a417d1cf42349acd367ca6c2737a1d88ecf2b0a6e431712",
+      "image_sha256": "0c92b502f7f3e242c41bc86c7f54dd433319517371ee8407135b0f4a7b9fdc6f"
     }
   ]
 }

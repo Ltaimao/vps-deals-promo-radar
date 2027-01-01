@@ -145,6 +145,34 @@ class EditorialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate calendar'):
             editorial.calendar(self.root)
 
+    def test_calendar_cadence_daily_then_every_three_days(self):
+        # lee 2026-12-29: daily history, then 1- or 3-day gaps from
+        # 2026-12-29 on (2026-12-30/31 and 2027-01-01 stay daily).
+        path = self.root/'content/calendar.json'
+        doc = json.loads(path.read_text())
+        base = doc['entries'][0]
+        def entry(date, slug):
+            return dict(base, date=date, slug=slug, gap=slug + '-intent')
+        doc['entries'] = [entry('2026-12-28', 'cadence-a'),
+                          entry('2026-12-29', 'cadence-b'),
+                          entry('2026-12-30', 'cadence-c'),
+                          entry('2027-01-02', 'cadence-d'),
+                          entry('2027-01-05', 'cadence-e')]
+        path.write_text(json.dumps(doc))
+        self.assertEqual(len(editorial.calendar(self.root)[0]), 5)
+        # A 2-day gap after the change is off cadence.
+        doc['entries'][3]['date'] = '2027-01-01'
+        doc['entries'][4]['date'] = '2027-01-03'
+        path.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(ValueError, 'off-cadence'):
+            editorial.calendar(self.root)
+        # A gap in the daily history before 2026-12-29 is still rejected.
+        doc['entries'] = [entry('2026-12-26', 'cadence-a'),
+                          entry('2026-12-29', 'cadence-b')]
+        path.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(ValueError, 'off-cadence'):
+            editorial.calendar(self.root)
+
     def test_workflow_clock_and_price_update_have_separate_slots(self):
         root = editorial.ROOT
         workflow = (root/'.github/workflows/daily-article.yml').read_text()

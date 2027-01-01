@@ -1,0 +1,55 @@
+title: VPS Docker Compose Healthcheck Checklist
+date: 2027-01-13
+description: A running container is not a ready service. Add healthchecks so Compose and your monitoring know when the app actually answers.
+gap: vps-docker-compose-healthcheck-setup
+
+<h1>VPS Docker Compose Healthcheck Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-docker-compose-healthcheck-checklist.png" alt="Stacked containers with a heartbeat pulse line" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>Healthchecks turn 'the process started' into 'the service answers', which is what dependent containers actually need. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: a Docker container in the running state only means its main process has not exited — the application inside may still be starting, deadlocked, or unable to reach its database.</strong> A Compose healthcheck runs a small probe inside the container on an interval and marks it healthy or unhealthy, which lets other services wait for real readiness with depends_on condition: service_healthy instead of racing a half-started dependency.
+</p>
+<p>
+  The classic symptom without healthchecks is the application container crashing on first boot because the database was not accepting connections yet, then working after a manual restart. That race is exactly what healthchecks remove.
+</p>
+<h2>1. Choose a probe that proves readiness</h2>
+<pre><code>healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 20s</code></pre>
+<p>
+  The probe should exercise the thing dependents need: an HTTP health endpoint for a web service, pg_isready for PostgreSQL, or mysqladmin ping for MySQL and MariaDB. Keep it cheap and side-effect free — a health endpoint that runs heavy queries becomes its own load problem. Note that many slim images contain neither curl nor wget; in that case use a tool the image already ships, such as a small Python or shell TCP check, rather than bloating the image for the probe alone.
+</p>
+<h2>2. Tune interval, timeout, and start_period</h2>
+<p>
+  Interval is how often the probe runs, timeout is how long one probe may take before it counts as a failure, and retries is how many consecutive failures mark the container unhealthy. start_period gives slow starters a grace window during which failures do not count. Set start_period from observed startup time with headroom: too short and a healthy-but-slow service flaps to unhealthy on every deploy; too long and a genuinely broken container looks fine for minutes. Our <a href="/articles/vps-docker-container-restart-loop-checklist">Docker container restart loop checklist</a> covers the related case where the process itself keeps dying.
+</p>
+<h2>3. Make dependents wait for healthy, not started</h2>
+<pre><code>depends_on:
+  db:
+    condition: service_healthy</code></pre>
+<p>
+  Plain depends_on only orders container start; the long form with condition: service_healthy delays the dependent until the dependency's healthcheck passes. This works with docker compose up on a single host, which is the usual VPS setup. Remember it governs startup ordering only — if the database later becomes unhealthy, Compose does not restart the application for you, so the application still needs its own connection retry logic for runtime failures.
+</p>
+<h2>4. Read health status when something is wrong</h2>
+<pre><code>docker compose ps
+docker inspect --format '{{json .State.Health}}' CONTAINER_NAME</code></pre>
+<p>
+  The ps output shows (healthy), (unhealthy), or (health: starting) beside each service. Inspecting the health state reveals the last few probe results including their output, which usually says plainly whether the endpoint returned an error, timed out, or the probe binary is missing. A missing-binary failure is a configuration bug, not an application bug, and it will mark a perfectly good service unhealthy forever until fixed. If disk pressure is part of the picture, our <a href="/articles/vps-docker-disk-space-prune-checklist">Docker disk space prune checklist</a> and <a href="/articles/vps-docker-log-disk-usage">Docker log disk usage guide</a> help clear space safely.
+</p>
+<h2>5. Alert on unhealthy, do not just display it</h2>
+<p>
+  A health status nobody watches is only half a solution. At minimum, check it in whatever uptime monitoring you already run, or add a simple scheduled script that reports containers stuck unhealthy. Pair it with a restart policy such as unless-stopped for crashes, while remembering that restart policies react to process exit, not to an unhealthy-but-running application. Together — healthcheck for readiness, restart policy for crashes, monitoring for visibility — a small Compose stack on a VPS becomes noticeably easier to trust.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Probe proves real readiness and uses tools present in the image.</li>
+  <li>start_period sized from observed startup time with headroom.</li>
+  <li>Dependents use condition: service_healthy where ordering matters.</li>
+  <li>docker compose ps shows healthy after a cold start.</li>
+  <li>Unhealthy state is monitored, not just displayed.</li>
+</ul>
+<p>
+  Running is a process state; healthy is a service promise. Healthchecks are how Compose learns the difference.
+</p>

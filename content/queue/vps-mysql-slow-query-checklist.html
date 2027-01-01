@@ -1,0 +1,51 @@
+title: VPS MySQL Slow Query Checklist
+date: 2027-01-10
+description: Slow pages often trace to a few expensive queries. Turn on the slow query log, find the worst offenders, and check their indexes.
+gap: vps-mysql-slow-query-diagnosis
+
+<h1>VPS MySQL Slow Query Checklist</h1>
+<figure class="article-illustration"><img src="/articles/vps-mysql-slow-query-checklist.png" alt="A database cylinder under a magnifying glass with a clock" width="1200" height="630" decoding="async" fetchpriority="high"><figcaption>A handful of unindexed queries usually account for most of the database load on a small VPS. Conceptual guide; commands are standard Linux.</figcaption></figure>
+<p>
+  <strong>Short answer: when a VPS site gets slow but the server is not out of CPU or memory, a small number of expensive MySQL queries — usually filtering or joining on columns with no index — are the most common cause.</strong> Enable the slow query log, let it collect real traffic, rank the queries by total time rather than by single worst run, then use EXPLAIN to see whether each one scans whole tables.
+</p>
+<p>
+  Do not start by raising buffer sizes or adding RAM. Tuning cannot fix a query that reads a million rows to return ten; an index often can, in seconds.
+</p>
+<h2>1. Confirm the database is really the bottleneck</h2>
+<pre><code>top
+mysqladmin -u root -p processlist</code></pre>
+<p>
+  If mysqld is consistently near the top of CPU use and the process list shows queries running for seconds in states such as Sending data or Creating sort index, the database deserves the attention. If instead connections pile up waiting, read our <a href="/articles/vps-database-too-many-connections-checklist">database too many connections checklist</a> first, and if the whole machine is swapping, our <a href="/articles/vps-swap-vs-ram-memory-pressure">swap vs RAM guide</a> explains why every query then looks slow.
+</p>
+<h2>2. Turn on the slow query log</h2>
+<pre><code>SET GLOBAL slow_query_log = 'ON';
+SET GLOBAL long_query_time = 1;
+SHOW VARIABLES LIKE 'slow_query_log_file';</code></pre>
+<p>
+  A one-second threshold is a reasonable starting point on a small VPS; lower it later if nothing is captured. These settings apply immediately but reset on restart unless you also add them to the MySQL configuration file, which is fine for a diagnostic session. Let normal traffic run for a while — an hour of real use tells you far more than clicking around yourself — then examine the log file it names.
+</p>
+<h2>3. Rank by total time, not by anecdote</h2>
+<pre><code>mysqldumpslow -s t /var/log/mysql/mysql-slow.log | head -40</code></pre>
+<p>
+  mysqldumpslow groups similar queries together; sorting by total time surfaces the query shape that costs you the most overall, which is often a moderately slow query run thousands of times rather than one dramatic outlier. Note the tables, the WHERE and JOIN columns, and any ORDER BY. Those columns are your index candidates.
+</p>
+<h2>4. Read the plan with EXPLAIN</h2>
+<pre><code>EXPLAIN SELECT id, title FROM posts WHERE author_id = 42 ORDER BY created_at DESC LIMIT 20;</code></pre>
+<p>
+  Substitute a real captured query with harmless literal values. In the output, a type of ALL means a full table scan, key NULL means no index was used, and a large rows estimate means MySQL expects to examine that many rows. Extra notes such as Using filesort or Using temporary add cost on top. If the filter and sort columns lack an index, adding a composite index that matches the query pattern is the usual fix — but check existing indexes first with SHOW INDEX so you do not duplicate one that is nearly right.
+</p>
+<h2>5. Add indexes carefully and re-measure</h2>
+<p>
+  Adding an index on a large table takes time and disk space, and every index slows writes slightly, so add one at a time and only where the plan proves the need. Take a backup before schema changes on a production database; our <a href="/articles/vps-mysql-backup-restore-checklist">MySQL backup and restore checklist</a> covers making one you can actually restore. Afterwards, rerun EXPLAIN and the same page or job, confirm the rows estimate collapsed, and leave the slow log on for a day to see what rises to the top next.
+</p>
+<h2>Checklist before you move on</h2>
+<ul>
+  <li>Database confirmed as the bottleneck before tuning anything.</li>
+  <li>Slow query log captured real traffic, not just test clicks.</li>
+  <li>Queries ranked by total time with mysqldumpslow.</li>
+  <li>EXPLAIN checked for full scans and missing indexes.</li>
+  <li>Backup taken; one index at a time; improvement re-measured.</li>
+</ul>
+<p>
+  Slow-query work is mostly accounting: find where the seconds actually go, give those queries an index to use, and the whole site usually feels faster at once.
+</p>

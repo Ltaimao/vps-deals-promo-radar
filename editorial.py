@@ -43,8 +43,15 @@ def calendar(root=ROOT):
     if not doc['entries']:
         raise ValueError('Empty editorial calendar')
     ordered = sorted(dates)
-    if ordered != [ordered[0] + timedelta(days=i) for i in range(len(ordered))]:
-        raise ValueError('Daily calendar contains a missing day')
+    # lee 2026-12-29: publish every 3 days from 2027-01-01. History before
+    # 2026-12-29 stays daily-consecutive; from 2026-12-29 on, adjacent
+    # entries may be 1 day apart (2026-12-29..2027-01-01) or 3 days apart.
+    cadence_change = datetime(2026, 12, 29).date()
+    for previous, current in zip(ordered, ordered[1:]):
+        gap_days = (current - previous).days
+        allowed = (1,) if previous < cadence_change else (1, 3)
+        if gap_days not in allowed:
+            raise ValueError('Calendar contains a missing or off-cadence day')
     return sorted(doc['entries'], key=lambda e: e['date']), timezone, publish_time
 
 
