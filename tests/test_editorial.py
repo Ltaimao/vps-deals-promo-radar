@@ -148,7 +148,9 @@ class EditorialTests(unittest.TestCase):
     def test_workflow_clock_and_price_update_have_separate_slots(self):
         root = editorial.ROOT
         workflow = (root/'.github/workflows/daily-article.yml').read_text()
-        self.assertIn("cron: '0 0 * * *'", workflow)
+        # lee 2026-12-29: every 3 days via Muse dispatch; no daily schedule.
+        self.assertIn('workflow_dispatch:', workflow)
+        self.assertNotIn("cron: '0 0 * * *'", workflow)
         self.assertIn('vps-pages-production', workflow)
         self.assertIn('20 */6 * * *', (root/'.github/workflows/update.yml').read_text())
 
